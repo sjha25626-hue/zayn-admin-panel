@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>𝚉𝙰𝚈𝙽 𝙵𝙵 - Gate Key</title>
+<style>
+:root{--gold:#e7b83f;--light:#ffdc80;--bg:#080808}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:white;font-family:Arial,sans-serif;overflow-x:hidden}
+#particles{position:fixed;inset:0;width:100%;height:100%;z-index:0}.overlay{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle,transparent 5%,rgba(0,0,0,.82) 100%)}
+.container{position:relative;z-index:2;width:100%;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:25px 16px}.panel{display:none;width:100%;max-width:390px;text-align:center;animation:show .4s ease}.panel.active{display:block}@keyframes show{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+.logo{width:112px;height:112px;margin:auto;border:3px solid var(--gold);border-radius:50%;padding:5px;background:#080808;box-shadow:0 0 22px #e7b83f55}.logo img{width:100%;height:100%;object-fit:contain;object-position:center;border-radius:50%}
+.brand{color:var(--light);font-size:27px;font-weight:900;letter-spacing:2px;margin-top:20px;text-shadow:0 0 15px #e7b83f55;overflow-wrap:anywhere}.home-buttons{display:grid;gap:10px;margin-top:38px}
+.btn{width:100%;min-height:51px;border:0;border-radius:11px;background:linear-gradient(135deg,#ffdf87,#d69b22);color:#171006;font-weight:900;font-size:15px;letter-spacing:1px;cursor:pointer}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.title{color:var(--light);font-size:23px;font-weight:900;margin:22px 0 18px}.card{background:#101010df;border:1px solid #e7b83f77;border-radius:14px;padding:17px;margin-bottom:12px;text-align:left;box-shadow:0 10px 25px #0008}.label{color:var(--gold);font-size:11px;font-weight:bold;letter-spacing:1.5px}.value{font-size:19px;font-weight:bold;margin-top:7px;overflow-wrap:anywhere}.key-value{font-size:17px;letter-spacing:1px;color:var(--light)}
+.status{color:var(--light);font-size:12px;min-height:18px;margin-top:10px}.back{color:var(--gold);background:transparent;border:1px solid var(--gold);padding:12px 20px;border-radius:8px;margin-top:12px;width:100%;font-weight:bold;cursor:pointer}
+.cooldown-card{display:none;margin-top:15px;padding:15px 12px;border:1px solid #e7b83f88;border-radius:13px;background:#100e09e8;box-shadow:0 0 18px #e7b83f18}.cooldown-card.show{display:block}.cooldown-heading{font-size:11px;font-weight:900;letter-spacing:1.6px;color:var(--gold)}.cooldown-time{font-size:25px;font-weight:900;letter-spacing:1.2px;color:var(--light);margin-top:8px;font-variant-numeric:tabular-nums}.cooldown-note{font-size:11px;color:#c7b98e;margin-top:6px;line-height:1.4}
+
+/* Cooldown is checked before the home actions are exposed, preventing a button flash. */
+.logo{box-sizing:border-box;width:116px;height:116px;min-width:116px;min-height:116px;flex:0 0 116px;display:flex;align-items:center;justify-content:center;margin:0 auto;border:3px solid var(--gold);border-radius:50%;padding:5px;background:#080808;box-shadow:0 0 22px #e7b83f55;overflow:hidden;clip-path:circle(50%)}
+.logo img{display:block;flex:0 0 100%;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center;border-radius:50%;overflow:hidden;clip-path:circle(50%)}
+body.cooldown-checking .home-buttons,body.cooldown-checking #homeStatus,body.cooldown-active .home-buttons,body.cooldown-active #homeStatus{display:none!important}
+body.cooldown-checking .cooldown-card,body.cooldown-active .cooldown-card{display:block!important;margin-top:18px;padding:16px 12px;border:1px solid #e7b83f66;border-radius:13px;background:#100e09e8;box-shadow:0 0 18px #e7b83f18}
+body.cooldown-checking .cooldown-heading,body.cooldown-active .cooldown-heading{display:block;font-size:12px;font-weight:950;letter-spacing:1.5px;color:var(--gold)}
+body.cooldown-checking .cooldown-note,body.cooldown-active .cooldown-note{display:block;margin-top:8px;font-size:12px;line-height:1.5;color:#e5d7b2}
+body.cooldown-checking .cooldown-time,body.cooldown-active .cooldown-time{margin-top:10px;font-size:30px;letter-spacing:2px;font-variant-numeric:tabular-nums;text-shadow:0 0 16px #e7b83f66}
+
+</style>
+</head>
+<body class="cooldown-checking">
+<canvas id="particles"></canvas><div class="overlay"></div>
+<div class="container">
+<section class="panel active" id="home">
+ <div class="logo"><img id="homeLogo" src="https://files.catbox.moe/1d2ucl.png" alt="Logo"></div>
+ <div class="brand" id="brandHome">𝚉𝙰𝚈𝙽 𝙵𝙵</div>
+ <div class="home-buttons">
+  <button class="btn" id="generateButton">GENERATE KEY</button>
+  <button class="btn" id="telegramButton">JOIN TELEGRAM</button>
+ </div>
+ <div class="cooldown-card" id="cooldownCard">
+  <div class="cooldown-heading" id="cooldownHeading">CHECKING COOLDOWN STATUS...</div>
+  <div class="cooldown-time" id="cooldownTimer">CHECKING...</div>
+  <div class="cooldown-note" id="cooldownNote">COOLDOWN STATUS CHECK HO RAHA HAI. KRIPYA RUKEN.</div>
+ </div>
+ <div class="status" id="homeStatus"></div>
+</section>
+<section class="panel" id="generated">
+ <div class="logo"><img id="resultLogo" src="https://files.catbox.moe/1d2ucl.png" alt="Logo"></div>
+ <div class="brand" id="brandGenerated">𝚉𝙰𝚈𝙽 𝙵𝙵</div>
+ <div class="title">KEY GENERATED!</div>
+ <div class="card"><div class="label">DEVICE LIMIT</div><div class="value" id="deviceDisplay">1 DEVICE</div><br><div class="label">KEY DURATION</div><div class="value" id="durationDisplay">2 HOURS</div></div>
+ <div class="card"><div class="label">YOUR KEY</div><div class="value key-value" id="keyDisplay">ZAYN-FF-XXXX</div></div>
+ <button class="btn" id="shortLinkButton" style="display:none">OPEN SHORT LINK</button><div class="status" id="shortLinkStatus"></div>
+ <button class="btn" id="copyButton">COPY KEY</button><div class="status" id="copyStatus"></div>
+ <button class="back" id="backHomeButton">BACK TO HOME</button>
+</section>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getDatabase,ref,get,update,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const firebaseConfig={apiKey:"AIzaSyD7-IdES11tEfaQD1CMNgSIHD9-obVxWUE",authDomain:"zayn-ff-login-a14ff.firebaseapp.com",databaseURL:"https://zayn-ff-login-a14ff-default-rtdb.firebaseio.com",projectId:"zayn-ff-login-a14ff",storageBucket:"zayn-ff-login-a14ff.firebasestorage.app",messagingSenderId:"79326592556",appId:"1:79326592556:web:087dbd0673f6d371cf1b89",measurementId:"G-8GVZS8TZMG"};
+const app=initializeApp(firebaseConfig),db=getDatabase(app);const BRAND_NAME="𝚉𝙰𝚈𝙽 𝙵𝙵";const $=id=>document.getElementById(id);
+let settings={appName:BRAND_NAME,logoUrl:"https://files.catbox.moe/1d2ucl.png",telegramUrl:"https://t.me/+2bXadrzbBt85ZWI1",duration:2,durationUnit:"hours",deviceLimit:1,vplinkApiToken:""};
+let currentKey="",isGenerating=false,cooldownEndsAt=0,cooldownDurationMs=0,cooldownTick=null;
+function getClientId(){let id="";try{id=localStorage.getItem("zayn_ff_gate_client_id")||"";if(!/^[a-f0-9]{32,64}$/.test(id)){const b=new Uint8Array(24);crypto.getRandomValues(b);id=Array.from(b,x=>x.toString(16).padStart(2,"0")).join("");localStorage.setItem("zayn_ff_gate_client_id",id)}}catch(e){const b=new Uint8Array(24);crypto.getRandomValues(b);id=Array.from(b,x=>x.toString(16).padStart(2,"0")).join("")}return id}
+const clientId=getClientId(),cooldownRef=ref(db,"keyCooldowns/"+clientId);
+function showPanel(id){document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));$(id).classList.add("active")}
+function normalizeUnit(unit){return String(unit||"hours").toLowerCase().replace(/s$/,'')}
+function getDurationMs(value,unit){const u=normalizeUnit(unit),units={second:1000,minute:60000,hour:3600000,day:86400000,month:30*86400000,year:365*86400000};return Math.max(1,Number(value)||2)*(units[u]||3600000)}
+function getDurationText(value,unit){const n=Number(value)||2,u=normalizeUnit(unit);return `${n} ${u.toUpperCase()}${n===1?'':'S'}`}
+function formatCountdown(ms){const total=Math.max(0,Math.ceil(ms/1000));const hours=Math.floor(total/3600);const minutes=Math.floor((total%3600)/60);const seconds=total%60;return `${String(hours).padStart(2,"0")}:${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`}
+function updateCooldownUI(){const left=cooldownEndsAt-Date.now(),active=left>0;document.body.classList.remove("cooldown-checking");document.body.classList.toggle("cooldown-active",active);$("cooldownCard").classList.toggle("show",active);$("generateButton").disabled=active||isGenerating;$("generateButton").textContent="GENERATE KEY";if(active){$("cooldownHeading").textContent="COOLDOWN ACTIVE";$("cooldownTimer").textContent=formatCountdown(left);$("cooldownNote").textContent="ABHI AAP NAYI KEY NAHI BANA SAKTE. TIMER ZERO HONE TAK INTEZAAR KAREIN."}else if(cooldownEndsAt){cooldownEndsAt=0;cooldownDurationMs=0;$("cooldownCard").classList.remove("show");$("generateButton").disabled=isGenerating;$("generateButton").textContent="GENERATE KEY";$("homeStatus").textContent="Cooldown completed. You can generate a new key."}}
+async function loadCooldown(){try{const snap=await get(cooldownRef);if(snap.exists()){const v=snap.val()||{};cooldownEndsAt=Number(v.endsAt||0);cooldownDurationMs=Number(v.durationMs||0)}updateCooldownUI();if(cooldownTick)clearInterval(cooldownTick);cooldownTick=setInterval(updateCooldownUI,1000)}catch(e){console.error("Cooldown load error",e);document.body.classList.remove("cooldown-checking","cooldown-active");$("cooldownCard").classList.remove("show");$("homeStatus").textContent="Cooldown status could not load. Check your connection."}}
+async function loadSettings(){try{const snapshot=await get(ref(db,"appSettings"));if(snapshot.exists()){const remote=snapshot.val()||{};settings.appName=BRAND_NAME;settings.logoUrl=remote.logoUrl||settings.logoUrl;settings.telegramUrl=remote.telegramUrl||remote.telegram||remote.getKeyUrl||settings.telegramUrl;settings.duration=Number(remote.duration??remote.defaultDuration??settings.duration);settings.durationUnit=remote.durationUnit||remote.defaultDurationUnit||settings.durationUnit;settings.deviceLimit=Number(remote.deviceLimit??remote.defaultDeviceLimit??settings.deviceLimit);settings.vplinkApiToken=String(remote.vplinkApiToken||"").trim()}$("brandHome").textContent=BRAND_NAME;$("brandGenerated").textContent=BRAND_NAME;$("homeLogo").src=settings.logoUrl;$("resultLogo").src=settings.logoUrl}catch(error){console.error("Settings loading error:",error);$("homeStatus").textContent="Settings could not load. Check your connection."}}
+function openTelegramLink(){const originalUrl=settings.telegramUrl;if(!originalUrl){$("homeStatus").textContent="Telegram link is not configured.";return}window.open(originalUrl,"_blank","noopener")}
+$("telegramButton").addEventListener("click",openTelegramLink);
+function makeKey(){const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",bytes=new Uint8Array(4);crypto.getRandomValues(bytes);return"ZAYN-FF-"+Array.from(bytes,b=>chars[b%chars.length]).join("")}
+// Snapshot the selected duration into a fixed endsAt timestamp. Later Admin changes to appSettings never rewrite this active cooldown.
+async function reserveCooldown(durationMs){const now=Date.now(),endsAt=now+durationMs;const result=await runTransaction(cooldownRef,current=>{if(current&&Number(current.endsAt||0)>Date.now())return;return{startedAt:now,endsAt,durationMs,clientId,updatedAt:now}});if(!result.committed){const existing=result.snapshot.val()||{};cooldownEndsAt=Number(existing.endsAt||0);cooldownDurationMs=Number(existing.durationMs||0);updateCooldownUI();return false}cooldownEndsAt=endsAt;cooldownDurationMs=durationMs;updateCooldownUI();return true}
+async function clearReservedCooldown(expectedEnd){try{await runTransaction(cooldownRef,current=>{if(current&&Number(current.endsAt)===Number(expectedEnd))return null;return current})}catch(e){console.warn("Could not clear failed cooldown reservation",e)}}
+async function createLicenseRecord(duration,durationUnit,deviceLimit,durationMs){
+ let createdKey="";
+ for(let attempt=0;attempt<30;attempt++){
+  const candidate=makeKey();
+  const [licenseSnapshot,publicSnapshot]=await Promise.all([get(ref(db,"licenses/"+candidate)),get(ref(db,"publicLicenseStatus/"+candidate))]);
+  if(licenseSnapshot.exists()||publicSnapshot.exists())continue;
+  const record={status:"inactive",createdAt:Date.now(),activatedAt:0,expiresAt:0,duration,durationUnit,durationMs,deviceLimit,devices:{}};
+  const updates={};updates["licenses/"+candidate]=record;updates["publicLicenseStatus/"+candidate]=record;
+  await update(ref(db),updates);createdKey=candidate;break;
+ }
+ if(!createdKey)throw new Error("Unable to create a unique key. Please try again.");
+ return createdKey;
+}
+function showGeneratedKey(key,duration,durationUnit,deviceLimit){
+ currentKey=key;
+ $("deviceDisplay").textContent=deviceLimit+(deviceLimit===1?" DEVICE":" DEVICES");
+ $("durationDisplay").textContent=getDurationText(duration,durationUnit);
+ $("keyDisplay").textContent=currentKey;
+ $("copyButton").style.display="block";
+ $("shortLinkButton").style.display="none";
+ $("shortLinkStatus").textContent="";
+ $("copyButton").textContent="COPY KEY";
+ $("copyStatus").textContent="";
+ $("homeStatus").textContent="";
+ showPanel("generated");
+ updateCooldownUI();
+}
+async function makeVPLinkShortUrl(targetUrl){
+ const params=new URLSearchParams({api:settings.vplinkApiToken,url:targetUrl,alias:"zayn"+Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>b.toString(16).padStart(2,"0")).join("")});
+ const response=await fetch("https://vplink.in/api?"+params.toString(),{method:"GET",mode:"cors",cache:"no-store"});
+ if(!response.ok)throw new Error("VPLink HTTP "+response.status);
+ const body=(await response.text()).trim();let shortUrl="";
+ try{const data=JSON.parse(body);if(data&&data.status==="success"&&data.shortenedUrl)shortUrl=data.shortenedUrl;else throw new Error((data&&(data.message||data.error))||"VPLink API returned an error")}
+ catch(parseError){if(!shortUrl&&(body.startsWith("https://")||body.startsWith("http://")))shortUrl=body;else if(parseError instanceof SyntaxError)throw new Error("Unexpected VPLink response");else throw parseError}
+ if(!/^https?:\/\//i.test(shortUrl))throw new Error("Invalid short URL");
+ return shortUrl;
+}
+async function redeemGeneratedKey(token){
+ try{
+  const passRef=ref(db,"keyRedemptions/"+token);
+  const result=await runTransaction(passRef,current=>{
+   if(!current||current.used||Number(current.expiresAt||0)<Date.now()||current.clientId!==clientId)return;
+   return {...current,used:true,redeemedAt:Date.now()};
+  });
+  const pass=result.snapshot.val();
+  if(!result.committed||!pass||!pass.key){$("homeStatus").textContent="SHORT LINK INVALID, EXPIRED OR ALREADY USED. PLEASE GENERATE A NEW KEY.";return}
+  history.replaceState({},document.title,window.location.pathname+window.location.hash);
+  showGeneratedKey(pass.key,Number(pass.duration)||settings.duration,pass.durationUnit||settings.durationUnit,Number(pass.deviceLimit)||settings.deviceLimit);
+ }catch(error){console.error("Key redemption error:",error);$("homeStatus").textContent="KEY REDEMPTION FAILED. PLEASE TRY AGAIN."}
+}
+async function generateKey(){
+ if(isGenerating)return;
+ updateCooldownUI();if(cooldownEndsAt>Date.now())return;
+ isGenerating=true;
+ const useShortener=!!settings.vplinkApiToken;
+ // Open a tab synchronously from the user's tap so mobile browsers do not block the redirect.
+ const shortPopup=useShortener?window.open("about:blank","_blank"):null;
+ const button=$("generateButton");button.disabled=true;button.textContent="GENERATING...";$("homeStatus").textContent="PLEASE WAIT...";
+ let reservedEnd=0,createdKey="",redemptionToken="";
+ try{
+  const duration=Math.max(1,Number(settings.duration)||2),durationUnit=settings.durationUnit||"hours",deviceLimit=Math.max(1,Number(settings.deviceLimit)||1),durationMs=getDurationMs(duration,durationUnit);
+  const reserved=await reserveCooldown(durationMs);
+  if(!reserved){if(shortPopup)shortPopup.close();$("homeStatus").textContent="Cooldown is active. Please wait.";return}
+  reservedEnd=cooldownEndsAt;
+  createdKey=await createLicenseRecord(duration,durationUnit,deviceLimit,durationMs);
+  if(!useShortener){showGeneratedKey(createdKey,duration,durationUnit,deviceLimit);return}
+
+  redemptionToken=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,"0")).join("");
+  const pass={key:createdKey,clientId,duration,durationUnit,durationMs,deviceLimit,createdAt:Date.now(),expiresAt:Date.now()+30*60*1000,used:false};
+  await update(ref(db),{["keyRedemptions/"+redemptionToken]:pass});
+  const target=new URL(window.location.href);target.searchParams.set("redeem",redemptionToken);target.hash="";
+  const shortUrl=await makeVPLinkShortUrl(target.toString());
+  window.__zaynGeneratedShortUrl=shortUrl;
+  $("keyDisplay").textContent="COMPLETE THE SHORT LINK TO REVEAL YOUR KEY";
+  $("copyButton").style.display="none";
+  $("shortLinkButton").style.display="block";
+  $("shortLinkButton").onclick=()=>window.open(window.__zaynGeneratedShortUrl,"_blank","noopener");
+  $("shortLinkStatus").textContent="SHORT LINK READY. OPEN IT AND COMPLETE THE STEPS. YOUR KEY WILL APPEAR WHEN YOU RETURN.";
+  $("deviceDisplay").textContent=deviceLimit+(deviceLimit===1?" DEVICE":" DEVICES");
+  $("durationDisplay").textContent=getDurationText(duration,durationUnit);
+  $("homeStatus").textContent="";showPanel("generated");updateCooldownUI();
+  if(shortPopup)shortPopup.location.href=shortUrl;
+ }catch(error){
+  console.error("Generate key/VPLink error:",error);
+  if(shortPopup)try{shortPopup.close()}catch(_){}
+  const cleanup={};if(createdKey){cleanup["licenses/"+createdKey]=null;cleanup["publicLicenseStatus/"+createdKey]=null}if(redemptionToken)cleanup["keyRedemptions/"+redemptionToken]=null;
+  if(Object.keys(cleanup).length)try{await update(ref(db),cleanup)}catch(cleanError){console.warn("Cleanup failed",cleanError)}
+  if(reservedEnd)await clearReservedCooldown(reservedEnd);
+  cooldownEndsAt=0;cooldownDurationMs=0;updateCooldownUI();
+  $("homeStatus").textContent="SHORT LINK COULD NOT BE CREATED: "+(error.message||"UNKNOWN ERROR");
+ }finally{isGenerating=false;updateCooldownUI()}
+}
+async function copyKey(){if(!currentKey)return;try{await navigator.clipboard.writeText(currentKey);$("copyButton").textContent="COPIED ✓";$("copyStatus").textContent="KEY COPIED SUCCESSFULLY"}catch(error){const area=document.createElement("textarea");area.value=currentKey;document.body.appendChild(area);area.select();const copied=document.execCommand("copy");area.remove();if(copied){$("copyButton").textContent="COPIED ✓";$("copyStatus").textContent="KEY COPIED SUCCESSFULLY"}else{$("copyStatus").textContent="Please copy the key manually."}}}
+function backToHome(){currentKey="";$("homeStatus").textContent="";$("copyStatus").textContent="";$("copyButton").textContent="COPY KEY";showPanel("home");updateCooldownUI()}
+$("generateButton").addEventListener("click",generateKey);$("copyButton").addEventListener("click",copyKey);$("backHomeButton").addEventListener("click",backToHome);
+await Promise.all([loadCooldown(),loadSettings()]);
+const redeemToken=new URLSearchParams(window.location.search).get("redeem");
+if(redeemToken)await redeemGeneratedKey(redeemToken);
+const canvas=$("particles"),ctx=canvas.getContext("2d");let particles=[];function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;const count=Math.min(180,Math.max(90,Math.floor(window.innerWidth*window.innerHeight/6500)));particles=Array.from({length:count},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,z:.5+Math.random(),r:.5+Math.random()*1.8,dx:(Math.random()-.5)*.45,dy:(Math.random()-.5)*.45}))}function animate(){ctx.clearRect(0,0,canvas.width,canvas.height);particles.forEach((p,i)=>{p.x+=p.dx*p.z;p.y+=p.dy*p.z;if(p.x<0)p.x=canvas.width;if(p.x>canvas.width)p.x=0;if(p.y<0)p.y=canvas.height;if(p.y>canvas.height)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,p.r*p.z,0,Math.PI*2);ctx.fillStyle="rgba(255,204,95,.8)";ctx.fill();for(let j=i+1;j<particles.length;j++){const q=particles[j],dx=p.x-q.x,dy=p.y-q.y,distance=Math.sqrt(dx*dx+dy*dy);if(distance<75){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=`rgba(220,170,65,${(1-distance/75)*.10})`;ctx.stroke()}}});requestAnimationFrame(animate)}window.addEventListener("resize",resize);resize();animate();
+</script>
+</body>
+</html>
