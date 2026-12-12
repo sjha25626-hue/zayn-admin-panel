@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ZAYN FF • Get Access Key</title>
+<style>
+:root{
+  --bg:#05060a;
+  --red:#ff2448;
+  --red2:#980020;
+  --gold:#facc15;
+  --green:#31d69a;
+  --cyan:#38bdf8;
+  --text:#f6f7fb;
+  --muted:#a1a8ba;
+  --panel-border:#ff2448;
+  --logo-border:#ff2448;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;padding:0;min-height:100vh;
+  background:var(--bg);color:var(--text);
+  font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  overflow-x:hidden;
+}
+
+/* Full-Screen 3D Canvas Focused on Top & Bottom Areas */
+#bg3d{
+  position:fixed;inset:0;width:100%;height:100%;
+  z-index:0;pointer-events:none;
+}
+
+.stage{
+  position:relative;z-index:2;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:88px 15px 96px;
+  perspective:1200px;
+}
+
+/* Translucent Glass Card */
+.card{
+  width:min(430px,100%);
+  padding:26px 20px 22px;
+  border-radius:26px;
+  background:linear-gradient(155deg,rgba(14,16,24,.72),rgba(8,9,15,.82));
+  border:2px solid var(--panel-border);
+  box-shadow:
+    0 24px 70px rgba(0,0,0,.8),
+    0 0 38px rgba(255,36,72,.24),
+    inset 0 1px 0 rgba(255,255,255,.15);
+  backdrop-filter:blur(9px);
+  -webkit-backdrop-filter:blur(9px);
+  text-align:center;
+  transform-style:preserve-3d;
+  transition:transform .16s ease-out,border-color .3s ease;
+  position:relative;
+}
+
+/* Perfect Circular Logo Container (Fits Square Images Without Cropping) */
+.logo-wrap{
+  width:104px;height:104px;margin:0 auto 14px;border-radius:50%;padding:5px;
+  border:3.5px solid var(--logo-border);
+  box-shadow:0 0 30px rgba(255,36,72,.42),inset 0 0 16px rgba(255,36,72,.35);
+  display:grid;place-items:center;
+  background:radial-gradient(circle,#261019,#07080d);
+  overflow:hidden;
+  transform:translateZ(26px);
+}
+.logo-inner{
+  width:100%;height:100%;border-radius:50%;
+  overflow:hidden;display:grid;place-items:center;
+  background:#07080d;
+}
+.logo-inner img{
+  width:100%;height:100%;
+  object-fit:contain;
+  border-radius:50%;
+  display:block;
+}
+.logo-fallback{font-size:38px;font-weight:900}
+
+.brand-title{
+  margin:0;font-size:26px;font-weight:900;letter-spacing:.9px;
+  text-transform:uppercase;
+  text-shadow:0 4px 20px rgba(0,0,0,.85);
+  transform:translateZ(20px);
+}
+.brand-sub{
+  margin:5px 0 18px;font-size:11px;font-weight:900;
+  letter-spacing:1.4px;color:var(--muted);text-transform:uppercase;
+}
+
+/* Live Specs Row */
+.specs{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  margin-bottom:18px;transform:translateZ(15px);
+}
+.spec-card{
+  background:rgba(9,11,18,.72);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:15px;padding:11px 8px;
+}
+.spec-card small{
+  display:block;font-size:10px;font-weight:800;
+  color:var(--muted);letter-spacing:.8px;margin-bottom:4px;
+}
+.spec-card strong{
+  font-size:14.5px;font-weight:900;color:#fff;letter-spacing:.4px;
+}
+
+/* Premium Gaming Buttons */
+.btn-premium{
+  width:100%;padding:16px 16px;border-radius:15px;border:0;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  font-size:15.5px;font-weight:900;letter-spacing:1px;text-transform:uppercase;
+  color:#fff;cursor:pointer;position:relative;overflow:hidden;
+  text-decoration:none;
+  transition:transform .15s ease,filter .15s ease;
+  transform:translateZ(18px);
+}
+.btn-premium::after{
+  content:"";position:absolute;top:0;left:-120%;width:70%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);
+  transform:skewX(-22deg);
+  animation:shineSweep 3s infinite;
+}
+@keyframes shineSweep{
+  0%{left:-120%}
+  45%,100%{left:150%}
+}
+.btn-premium:active{transform:scale(.97) translateZ(18px)}
+.btn-premium:disabled{opacity:.55;cursor:not-allowed}
+
+.btn-gen{
+  background:linear-gradient(135deg,#ff2448 0%,#d90429 52%,#7a0018 100%);
+  border:1.5px solid rgba(255,140,160,.45);
+  box-shadow:0 10px 28px rgba(255,36,72,.45),inset 0 1.5px 0 rgba(255,255,255,.35);
+}
+.btn-tg{
+  margin-top:12px;
+  background:linear-gradient(135deg,#18283e 0%,#0f1929 55%,#09101c 100%);
+  border:1.5px solid rgba(56,189,248,.55);
+  color:#bae6fd;
+  box-shadow:0 8px 24px rgba(14,165,233,.22),inset 0 1px 0 rgba(186,230,253,.25);
+}
+.btn-copy{
+  margin-top:11px;
+  background:linear-gradient(135deg,#10b981 0%,#059669 55%,#065f46 100%);
+  border:1.5px solid rgba(110,231,183,.5);
+  color:#ecfdf5;
+  box-shadow:0 8px 24px rgba(16,185,129,.35),inset 0 1px 0 rgba(255,255,255,.35);
+}
+
+/* Issued Key Box */
+.key-panel{
+  background:rgba(7,9,15,.78);
+  border:1.5px solid rgba(49,214,154,.42);
+  border-radius:18px;padding:15px 12px;
+  box-shadow:0 0 24px rgba(49,214,154,.15);
+  transform:translateZ(18px);
+}
+.key-label{
+  font-size:10.5px;font-weight:900;letter-spacing:1.1px;
+  color:var(--green);text-transform:uppercase;margin-bottom:8px;
+}
+.key-value{
+  padding:13px 10px;border-radius:13px;
+  background:rgba(3,4,8,.92);
+  border:1.5px dashed var(--green);
+  font-size:21px;font-weight:900;letter-spacing:1.5px;
+  color:#fff;text-shadow:0 0 15px rgba(49,214,154,.55);
+  word-break:break-all;user-select:all;
+}
+
+/* Separate Live Countdown Box */
+.cooldown-panel{
+  margin-top:13px;
+  background:rgba(12,9,16,.8);
+  border:1.5px solid rgba(250,204,21,.45);
+  border-radius:18px;padding:14px 12px;
+  box-shadow:0 0 24px rgba(250,204,21,.15);
+  transform:translateZ(16px);
+}
+.cd-title{
+  font-size:10.5px;font-weight:900;letter-spacing:1.2px;
+  color:var(--gold);text-transform:uppercase;
+}
+.cd-clock{
+  margin-top:5px;
+  font-size:30px;font-weight:900;letter-spacing:1.5px;
+  color:#fff;font-variant-numeric:tabular-nums;
+  text-shadow:0 0 20px rgba(250,204,21,.45);
+}
+
+.loading-box{
+  padding:20px 14px;border-radius:16px;
+  background:rgba(8,9,15,.74);border:1px solid rgba(255,255,255,.1);
+}
+.spinner{
+  width:28px;height:28px;margin:0 auto 9px;border-radius:50%;
+  border:3px solid rgba(255,255,255,.15);border-top-color:var(--red);
+  animation:spin .75s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.status-msg{
+  min-height:18px;margin-top:11px;
+  font-size:12px;font-weight:800;color:#ff8598;
+}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<canvas id="bg3d"></canvas>
+
+<main class="stage">
+  <section class="card" id="tiltCard">
+    <div class="logo-wrap" id="logoWrap">
+      <div class="logo-inner" id="logoInner">
+        <img src="https://i.ibb.co/6R382PN1/zayn-ff-logo.jpg" alt="ZAYN FF Logo" referrerpolicy="no-referrer">
+      </div>
+    </div>
+    <h1 class="brand-title" id="appTitle">ZAYN FF</h1>
+    <p class="brand-sub">FREE ACCESS KEY PORTAL</p>
+
+    <div class="specs">
+      <div class="spec-card">
+        <small>KEY VALIDITY</small>
+        <strong id="liveValidity">--</strong>
+      </div>
+      <div class="spec-card">
+        <small>DEVICE LIMIT</small>
+        <strong id="liveDevices">--</strong>
+      </div>
+    </div>
+
+    <div class="loading-box" id="viewLoading">
+      <div class="spinner"></div>
+      <div style="font-size:12.5px;font-weight:800;color:var(--muted)">Loading Portal...</div>
+    </div>
+
+    <div id="viewGenerate" class="hidden">
+      <button type="button" class="btn-premium btn-gen" id="btnGenerate" onclick="startGenerate()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        <span>GENERATE KEY</span>
+      </button>
+    </div>
+
+    <div id="viewClaimed" class="hidden">
+      <div class="key-panel" id="keyPanel">
+        <div class="key-label">YOUR ACCESS LICENSE KEY</div>
+        <div class="key-value" id="claimedKeyText">ZAYN-FF-XXXX</div>
+        <button type="button" class="btn-premium btn-copy" onclick="copyLicenseKey()">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>COPY KEY</span>
+        </button>
+      </div>
+
+      <div class="cooldown-panel">
+        <div class="cd-title">NEXT KEY AVAILABLE IN</div>
+        <div class="cd-clock" id="countdownClock">00:00:00</div>
+      </div>
+    </div>
+
+    <a class="btn-premium btn-tg" id="btnTelegram" href="https://t.me/+2bXadrzbBt85ZWI1" target="_blank" rel="noopener noreferrer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+      <span>JOIN TELEGRAM</span>
+    </a>
+
+    <div class="status-msg" id="statusMsg"></div>
+  </section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, get, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD7-IdES11tEfaQD1CMNgSIHD9-obVxWUE",
+  authDomain: "zayn-ff-login-a14ff.firebaseapp.com",
+  databaseURL: "https://zayn-ff-login-a14ff-default-rtdb.firebaseio.com",
+  projectId: "zayn-ff-login-a14ff",
+  storageBucket: "zayn-ff-login-a14ff.firebasestorage.app",
+  messagingSenderId: "79326592556",
+  appId: "1:79326592556:web:087dbd0673f6d371cf1b89",
+  measurementId: "G-8GVZS8TZMG"
+};
+
+const DEFAULT_LOGO_URL = "https://i.ibb.co/6R382PN1/zayn-ff-logo.jpg";
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+function getVisitorId() {
+  let id = localStorage.getItem("zaynff_gate_visitor");
+  if (!id) {
+    const b = new Uint8Array(8);
+    crypto.getRandomValues(b);
+    id = "USR_" + Array.from(b, x => x.toString(16).padStart(2, "0")).join("").toUpperCase();
+    localStorage.setItem("zaynff_gate_visitor", id);
+  }
+  return id;
+}
+const visitorId = getVisitorId();
+
+let cfg = {
+  appName: "ZAYN FF",
+  logoUrl: DEFAULT_LOGO_URL,
+  telegramUrl: "https://t.me/+2bXadrzbBt85ZWI1",
+  duration: 2,
+  durationUnit: "hours",
+  deviceLimit: 1,
+  cooldownDuration: 2,
+  cooldownDurationUnit: "hours",
+  vplinkApiToken: "",
+  colors: {}
+};
+
+let userState = null;
+let cfgReady = false;
+let userReady = false;
+let processingToken = false;
+let renderedLogoSource = DEFAULT_LOGO_URL;
+const resolvedLogoCache = new Map();
+
+async function resolveLogoDirectUrl(rawUrl) {
+  const url = String(rawUrl || "").trim();
+  if (!url) return DEFAULT_LOGO_URL;
+  if (resolvedLogoCache.has(url)) return resolvedLogoCache.get(url);
+
+  if (/^https?:\/\/ibb\.co\/[A-Za-z0-9]+/i.test(url)) {
+    const proxies = [
+      u => fetch(`https://corsproxy.io/?${encodeURIComponent(u)}`).then(r => r.text()),
+      u => fetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`).then(r => r.text()),
+      u => fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(u)}`).then(r => r.json()).then(d => d.contents || "")
+    ];
+    for (const getHtml of proxies) {
+      try {
+        const html = await getHtml(url);
+        const match = html.match(/https:\/\/i\.ibb\.co\/[^"'\s<>]+\.(?:png|jpg|jpeg|webp|gif)/i);
+        if (match && match[0]) {
+          resolvedLogoCache.set(url, match[0]);
+          return match[0];
+        }
+      } catch (_) {}
+    }
+  }
+  resolvedLogoCache.set(url, url);
+  return url;
+}
+
+async function applyCircularLogo(targetUrl) {
+  const finalInput = (targetUrl || "").trim() || DEFAULT_LOGO_URL;
+  if (finalInput === renderedLogoSource) return;
+  renderedLogoSource = finalInput;
+
+  const container = document.getElementById("logoInner");
+  const directUrl = await resolveLogoDirectUrl(finalInput);
+
+  const img = new Image();
+  img.alt = "ZAYN FF Logo";
+  img.referrerPolicy = "no-referrer";
+  img.onload = () => {
+    container.innerHTML = "";
+    container.appendChild(img);
+  };
+  img.onerror = () => {
+    container.innerHTML = `<img src="${DEFAULT_LOGO_URL}" alt="ZAYN FF Logo" referrerpolicy="no-referrer">`;
+  };
+  img.src = directUrl;
+}
+
+function calcDurationMs(val, unit) {
+  const n = Math.max(1, Number(val) || 1);
+  const now = Date.now();
+  const d = new Date(now);
+  if (unit === "months") { d.setMonth(d.getMonth() + n); return Math.max(1000, d.getTime() - now); }
+  if (unit === "years") { d.setFullYear(d.getFullYear() + n); return Math.max(1000, d.getTime() - now); }
+  const units = { seconds: 1000, minutes: 60000, hours: 3600000, days: 86400000 };
+  return n * (units[unit] || 3600000);
+}
+
+function formatSpecLabel(val, unit) {
+  const n = Math.max(1, Number(val) || 1);
+  const u = String(unit || "hours").toLowerCase();
+  const single = u.endsWith("s") ? u.slice(0, -1) : u;
+  return `${n} ${n === 1 ? single : u}`.toUpperCase();
+}
+
+function formatTotalHoursClock(ms) {
+  if (ms <= 0) return "00:00:00";
+  const totalSec = Math.ceil(ms / 1000);
+  const hrs = Math.floor(totalSec / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+  const pad = v => String(v).padStart(2, "0");
+  return `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+}
+
+onValue(ref(db, "appSettings"), snap => {
+  const s = snap.val() || {};
+  cfg = {
+    appName: (s.appName || "ZAYN FF").trim(),
+    logoUrl: (s.logoUrl || "").trim() || DEFAULT_LOGO_URL,
+    telegramUrl: (s.telegramUrl || s.getKeyUrl || "https://t.me/+2bXadrzbBt85ZWI1").trim(),
+    duration: Math.max(1, Number(s.duration ?? 2)),
+    durationUnit: s.durationUnit || "hours",
+    deviceLimit: Math.max(1, Number(s.deviceLimit ?? 1)),
+    cooldownDuration: Math.max(1, Number(s.cooldownDuration ?? 2)),
+    cooldownDurationUnit: s.cooldownDurationUnit || "hours",
+    vplinkApiToken: (s.vplinkApiToken || "").trim(),
+    colors: s.colors || {}
+  };
+
+  document.title = `${cfg.appName} • Get Key`;
+  document.getElementById("appTitle").textContent = cfg.appName;
+  document.getElementById("liveValidity").textContent = formatSpecLabel(cfg.duration, cfg.durationUnit);
+  document.getElementById("liveDevices").textContent = `${cfg.deviceLimit} DEVICE${cfg.deviceLimit > 1 ? "S" : ""}`;
+  document.getElementById("btnTelegram").href = cfg.telegramUrl || "https://t.me/+2bXadrzbBt85ZWI1";
+
+  applyCircularLogo(cfg.logoUrl);
+
+  if (cfg.colors.panelBorder) document.documentElement.style.setProperty("--panel-border", cfg.colors.panelBorder);
+  if (cfg.colors.logoBorder) document.documentElement.style.setProperty("--logo-border", cfg.colors.logoBorder);
+
+  cfgReady = true;
+  renderState();
+});
+
+onValue(ref(db, "gateCooldowns/" + visitorId), snap => {
+  userState = snap.val();
+  userReady = true;
+  renderState();
+});
+
+async function renderState() {
+  if (!cfgReady || !userReady) return;
+  document.getElementById("viewLoading").classList.add("hidden");
+
+  const claimedAt = Number(userState?.claimedAt || 0);
+  const cooldownMs = calcDurationMs(cfg.cooldownDuration, cfg.cooldownDurationUnit);
+  const remainingMs = (claimedAt + cooldownMs) - Date.now();
+
+  if (claimedAt > 0 && remainingMs > 0) {
+    document.getElementById("viewGenerate").classList.add("hidden");
+    document.getElementById("viewClaimed").classList.remove("hidden");
+    document.getElementById("countdownClock").textContent = formatTotalHoursClock(remainingMs);
+
+    const keyBox = document.getElementById("keyPanel");
+    if (userState?.lastKey) {
+      keyBox.classList.remove("hidden");
+      document.getElementById("claimedKeyText").textContent = userState.lastKey;
+    } else {
+      keyBox.classList.add("hidden");
+    }
+    return;
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get("token");
+  if (token && !processingToken) {
+    await verifyAndIssueKey(token);
+    return;
+  }
+
+  document.getElementById("viewClaimed").classList.add("hidden");
+  document.getElementById("viewGenerate").classList.remove("hidden");
+}
+
+setInterval(() => {
+  if (cfgReady && userReady) renderState();
+}, 1000);
+
+function makeLicenseCode() {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  const b = new Uint8Array(4);
+  crypto.getRandomValues(b);
+  return "ZAYN-FF-" + Array.from(b, x => chars[x % chars.length]).join("");
+}
+
+function showStatus(text, ok = false) {
+  const el = document.getElementById("statusMsg");
+  el.style.color = ok ? "#31d69a" : "#ff8598";
+  el.textContent = text;
+}
+
+function extractCleanUrl(rawText) {
+  let cleaned = String(rawText || "").trim();
+  try {
+    const obj = JSON.parse(cleaned);
+    if (obj && typeof obj === "object") {
+      if (obj.status === "error") throw new Error(obj.message || "VPLink returned an error");
+      cleaned = String(obj.shortenedUrl || "");
+    }
+  } catch (e) {
+    if (e.message && e.message.includes("VPLink")) throw e;
+  }
+  cleaned = cleaned.replace(/^"+|"+$/g, "").replace(/\\\//g, "/").trim();
+  if (/^https?:\/\//i.test(cleaned)) return cleaned;
+  throw new Error("Invalid shortlink URL received from VPLink");
+}
+
+window.startGenerate = async () => {
+  const btn = document.getElementById("btnGenerate");
+  btn.disabled = true;
+  showStatus("Initializing...", true);
+
+  try {
+    const claimedAt = Number(userState?.claimedAt || 0);
+    const cooldownMs = calcDurationMs(cfg.cooldownDuration, cfg.cooldownDurationUnit);
+    if (claimedAt > 0 && (claimedAt + cooldownMs) > Date.now()) {
+      renderState();
+      return;
+    }
+
+    const bytes = new Uint8Array(8);
+    crypto.getRandomValues(bytes);
+    const token = "TK_" + Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+
+    await set(ref(db, "gateTokens/" + token), {
+      visitorId,
+      createdAt: Date.now()
+    });
+
+    if (!cfg.vplinkApiToken) {
+      await verifyAndIssueKey(token);
+      return;
+    }
+
+    showStatus("Creating verification link...", true);
+    const baseUrl = window.location.origin + window.location.pathname;
+    const callbackUrl = `${baseUrl}?token=${encodeURIComponent(token)}`;
+    const apiUrl = `https://vplink.in/api?api=${encodeURIComponent(cfg.vplinkApiToken)}&url=${encodeURIComponent(callbackUrl)}&format=text`;
+
+    let shortLink = "";
+    try {
+      const res = await fetch(apiUrl);
+      const txt = await res.text();
+      shortLink = extractCleanUrl(txt);
+    } catch (directErr) {
+      const proxyRes = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(apiUrl)}`);
+      const proxyJson = await proxyRes.json();
+      shortLink = extractCleanUrl(proxyJson.contents);
+    }
+
+    window.location.href = shortLink;
+  } catch (err) {
+    showStatus("Error: " + err.message, false);
+    btn.disabled = false;
+  }
+};
+
+async function verifyAndIssueKey(token) {
+  processingToken = true;
+  window.history.replaceState({}, document.title, window.location.pathname);
+  showStatus("Generating your key...", true);
+
+  try {
+    const tokenRef = ref(db, "gateTokens/" + token);
+    const snap = await get(tokenRef);
+    if (!snap.exists()) {
+      showStatus("Invalid or expired verification link.", false);
+      document.getElementById("viewGenerate").classList.remove("hidden");
+      processingToken = false;
+      return;
+    }
+
+    const tVal = snap.val();
+    if (tVal.visitorId !== visitorId) {
+      showStatus("Browser mismatch! Please open in the same browser.", false);
+      document.getElementById("viewGenerate").classList.remove("hidden");
+      processingToken = false;
+      return;
+    }
+
+    await set(tokenRef, null);
+
+    let newKey = makeLicenseCode();
+    for (let i = 0; i < 6; i++) {
+      const check = await get(ref(db, "publicLicenseStatus/" + newKey));
+      if (!check.exists()) break;
+      newKey = makeLicenseCode();
+    }
+
+    const now = Date.now();
+    const duration = Math.max(1, Number(cfg.duration) || 2);
+    const durationUnit = cfg.durationUnit || "hours";
+    const durationMs = calcDurationMs(duration, durationUnit);
+    const deviceLimit = Math.max(1, Number(cfg.deviceLimit) || 1);
+
+    await Promise.all([
+      set(ref(db, "licenses/" + newKey), {
+        status: "inactive",
+        createdAt: now,
+        activatedAt: 0,
+        expiresAt: 0,
+        duration,
+        durationUnit,
+        durationMs,
+        deviceLimit,
+        devices: {}
+      }),
+      set(ref(db, "publicLicenseStatus/" + newKey), {
+        status: "inactive",
+        activatedAt: 0,
+        expiresAt: 0,
+        durationMs,
+        deviceLimit,
+        devices: {}
+      }),
+      set(ref(db, "gateCooldowns/" + visitorId), {
+        claimedAt: now,
+        lastKey: newKey
+      })
+    ]);
+
+    showStatus("Key generated! Paste it in the app.", true);
+  } catch (err) {
+    showStatus("Failed: " + err.message, false);
+    document.getElementById("viewGenerate").classList.remove("hidden");
+  } finally {
+    processingToken = false;
+    const btn = document.getElementById("btnGenerate");
+    if (btn) btn.disabled = false;
+  }
+}
+
+window.copyLicenseKey = async () => {
+  const key = document.getElementById("claimedKeyText")?.textContent?.trim();
+  if (!key) return;
+  try {
+    await navigator.clipboard.writeText(key);
+    showStatus("Copied: " + key, true);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = key;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    showStatus("Copied: " + key, true);
+  }
+};
+
+/* ==================== TOP & BOTTOM FOCUSED 3D GAMING BACKGROUND ==================== */
+(function start3DBackground() {
+  const canvas = document.getElementById("bg3d");
+  const ctx = canvas.getContext("2d");
+  let w = canvas.width = window.innerWidth;
+  let h = canvas.height = window.innerHeight;
+
+  window.addEventListener("resize", () => {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  });
+
+  function draw3DGyro(cx, cy, radius, t, primaryColor, accentColor) {
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    for (let ring = 0; ring < 2; ring++) {
+      const dir = ring === 0 ? 1 : -1;
+      const tiltX = Math.sin(t * 1.1 + ring) * 0.65;
+      const tiltY = t * 1.4 * dir;
+      const r = radius * (ring === 0 ? 1 : 0.68);
+
+      ctx.beginPath();
+      const steps = 44;
+      for (let i = 0; i <= steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        let x = Math.cos(a) * r;
+        let y = Math.sin(a) * r * 0.42;
+        let z = Math.sin(a) * r;
+
+        const rx = x * Math.cos(tiltY) - z * Math.sin(tiltY);
+        const rz = x * Math.sin(tiltY) + z * Math.cos(tiltY);
+        const ry = y * Math.cos(tiltX) - rz * Math.sin(tiltX);
+
+        if (i === 0) ctx.moveTo(rx, ry);
+        else ctx.lineTo(rx, ry);
+      }
+      ctx.strokeStyle = ring === 0 ? primaryColor : accentColor;
+      ctx.lineWidth = ring === 0 ? 2 : 1.5;
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = ring === 0 ? primaryColor : accentColor;
+      ctx.stroke();
+    }
+
+    for (let k = 0; k < 4; k++) {
+      const angle = t * 1.8 + (k * Math.PI) / 2;
+      const ox = Math.cos(angle) * radius * 1.05;
+      const oy = Math.sin(angle) * radius * 0.42;
+      ctx.beginPath();
+      ctx.arc(ox, oy, 3.6, 0, Math.PI * 2);
+      ctx.fillStyle = k % 2 === 0 ? "#facc15" : "#ff2448";
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = ctx.fillStyle;
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  const particles = Array.from({ length: 70 }, (_, idx) => ({
+    x: (Math.random() - 0.5) * w * 1.3,
+    zone: idx % 2 === 0 ? "top" : "bottom",
+    offsetY: Math.random() * 140,
+    z: Math.random() * 600 + 80,
+    speed: Math.random() * 1.8 + 1.2,
+    color: Math.random() > 0.35 ? "#ff2448" : "#facc15"
+  }));
+
+  let time = 0;
+
+  function render() {
+    const bg = ctx.createRadialGradient(w * 0.5, h * 0.5, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.8);
+    bg.addColorStop(0, "#12070d");
+    bg.addColorStop(0.6, "#070910");
+    bg.addColorStop(1, "#030408");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    time += 0.016;
+    const swayX = Math.sin(time * 0.9) * (w * 0.16);
+
+    // Top 3D Perspective Grid
+    ctx.save();
+    const topHorizon = h * 0.24;
+    const topVanishX = w * 0.5 + swayX;
+    for (let i = -10; i <= 10; i++) {
+      ctx.beginPath();
+      ctx.moveTo(topVanishX + i * 24, topHorizon);
+      ctx.lineTo(w * 0.5 + i * 190, 0);
+      ctx.strokeStyle = "rgba(255, 36, 72, 0.32)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+    const topFlow = (Date.now() * 0.06) % 36;
+    for (let r = 0; r < 8; r++) {
+      const p = (r + topFlow / 36) / 8;
+      const py = topHorizon - Math.pow(p, 1.6) * topHorizon;
+      ctx.beginPath();
+      ctx.moveTo(0, py);
+      ctx.lineTo(w, py);
+      ctx.strokeStyle = `rgba(255, 36, 72, ${0.12 + p * 0.32})`;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Bottom 3D Perspective Grid
+    ctx.save();
+    const botHorizon = h * 0.76;
+    const botVanishX = w * 0.5 - swayX;
+    for (let i = -10; i <= 10; i++) {
+      ctx.beginPath();
+      ctx.moveTo(botVanishX + i * 24, botHorizon);
+      ctx.lineTo(w * 0.5 + i * 190, h);
+      ctx.strokeStyle = "rgba(255, 36, 72, 0.34)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+    const botFlow = (Date.now() * 0.06) % 36;
+    for (let r = 0; r < 8; r++) {
+      const p = (r + botFlow / 36) / 8;
+      const py = botHorizon + Math.pow(p, 1.6) * (h - botHorizon);
+      ctx.beginPath();
+      ctx.moveTo(0, py);
+      ctx.lineTo(w, py);
+      ctx.strokeStyle = `rgba(255, 36, 72, ${0.12 + p * 0.34})`;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Top & Bottom 3D Rotating Gyro Rings
+    draw3DGyro(w * 0.5 + swayX, h * 0.11, Math.min(w * 0.28, 115), time, "rgba(255, 36, 72, 0.75)", "rgba(250, 204, 21, 0.65)");
+    draw3DGyro(w * 0.5 - swayX, h * 0.89, Math.min(w * 0.28, 115), -time, "rgba(255, 36, 72, 0.75)", "rgba(56, 189, 248, 0.65)");
+
+    // Flying 3D Glowing Sparks in Top & Bottom Zones
+    const fov = 340;
+    for (const p of particles) {
+      p.z -= p.speed;
+      if (p.z <= 20) p.z = 650;
+      const scale = fov / p.z;
+      const sx = w * 0.5 + (p.x + swayX * 0.6) * scale;
+      const baseY = p.zone === "top" ? (15 + p.offsetY) : (h - 15 - p.offsetY);
+      const sy = baseY + Math.sin(time * 2 + p.z * 0.02) * 14;
+
+      ctx.beginPath();
+      ctx.arc(sx, sy, Math.max(1.5, 3.2 * scale), 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = p.color;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    requestAnimationFrame(render);
+  }
+  render();
+
+  const card = document.getElementById("tiltCard");
+  document.addEventListener("mousemove", e => {
+    const rx = (e.clientX / window.innerWidth - 0.5) * 8;
+    const ry = (e.clientY / window.innerHeight - 0.5) * -8;
+    card.style.transform = `rotateY(${rx}deg) rotateX(${ry}deg)`;
+  });
+  document.addEventListener("mouseleave", () => {
+    card.style.transform = "rotateY(0deg) rotateX(0deg)";
+  });
+})();
+</script>
+</body>
+</html>
