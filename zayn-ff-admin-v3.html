@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>ZAYN FF — 3D Glass Admin Control</title>
+<style>
+  :root {
+    --bg-main: #04070d;
+    --glass-card: linear-gradient(155deg, rgba(24, 34, 51, 0.94), rgba(10, 15, 24, 0.97));
+    --glass-inset: rgba(6, 10, 17, 0.9);
+    --gold: #ffd700;
+    --gold-dim: rgba(212, 175, 55, 0.42);
+    --cyan: #00f5d4;
+    --cyan-dim: rgba(0, 245, 212, 0.35);
+    --danger: #ff4757;
+    --success: #00e676;
+    --warn: #f59e0b;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 12% 10%, rgba(0, 245, 212, 0.11) 0%, transparent 42%),
+      radial-gradient(circle at 88% 85%, rgba(255, 215, 0, 0.10) 0%, transparent 45%),
+      var(--bg-main);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 14px 14px 85px 14px;
+  }
+
+  .app-shell {
+    max-width: 740px;
+    margin: 0 auto;
+  }
+
+  /* LOGIN SCREEN */
+  .login-shell {
+    max-width: 440px;
+    margin: 38px auto;
+    background: var(--glass-card);
+    border: 1.5px solid var(--gold-dim);
+    border-radius: 24px;
+    padding: 24px 20px;
+    box-shadow:
+      0 20px 48px rgba(0, 0, 0, 0.75),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+
+  .login-ring {
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    margin: 0 auto 12px auto;
+    background: linear-gradient(135deg, #fff099, #d4af37, #7c5e10);
+    padding: 3px;
+    box-shadow: 0 6px 20px rgba(212, 175, 55, 0.42);
+  }
+
+  .login-core {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #0d131f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 24px;
+    color: var(--gold);
+  }
+
+  .saved-url-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--glass-inset);
+    border: 1px solid rgba(0, 245, 212, 0.3);
+    border-radius: 13px;
+    padding: 10px 12px;
+    margin-top: 8px;
+    cursor: pointer;
+  }
+
+  .saved-url-text {
+    font-size: 12px;
+    color: var(--cyan);
+    word-break: break-all;
+    flex: 1;
+  }
+
+  /* TOP FLOATING 3D SUCCESS / STATUS TOAST */
+  .top-toast {
+    position: fixed;
+    top: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 28px);
+    max-width: 520px;
+    background: linear-gradient(145deg, rgba(13, 38, 28, 0.96), rgba(7, 22, 17, 0.98));
+    border: 1.5px solid var(--success);
+    border-radius: 18px;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow:
+      0 16px 38px rgba(0, 0, 0, 0.78),
+      0 0 20px rgba(0, 230, 118, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    z-index: 10000;
+    transition: top 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .top-toast.show {
+    top: 14px;
+  }
+
+  .top-toast.error {
+    background: linear-gradient(145deg, rgba(48, 14, 20, 0.96), rgba(26, 8, 12, 0.98));
+    border-color: var(--danger);
+    box-shadow:
+      0 16px 38px rgba(0, 0, 0, 0.78),
+      0 0 20px rgba(255, 71, 87, 0.28);
+  }
+
+  .toast-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(0, 230, 118, 0.18);
+    border: 1px solid var(--success);
+    color: var(--success);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .top-toast.error .toast-icon {
+    background: rgba(255, 71, 87, 0.18);
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .toast-content h4 {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.4px;
+  }
+
+  .toast-content p {
+    font-size: 11px;
+    color: #cbd5e1;
+    margin-top: 2px;
+  }
+
+  /* 3D Top Brand Header */
+  .top-header {
+    background: var(--glass-card);
+    border: 1.5px solid var(--gold-dim);
+    border-radius: 22px;
+    padding: 15px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow:
+      0 14px 34px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    margin-bottom: 14px;
+  }
+
+  .brand-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-ring {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fff099, #d4af37, #7c5e10);
+    padding: 2.5px;
+    box-shadow: 0 4px 14px rgba(212, 175, 55, 0.4);
+    flex-shrink: 0;
+  }
+
+  .brand-core {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #0d131f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 15px;
+    color: var(--gold);
+  }
+
+  .brand-title h1 {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    color: #fff;
+  }
+
+  .brand-title span {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.6px;
+  }
+
+  .logout-pill {
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    background: linear-gradient(180deg, rgba(255, 71, 87, 0.25), rgba(185, 28, 28, 0.45));
+    color: #ff8a80;
+    border: 1px solid rgba(255, 94, 108, 0.7);
+    cursor: pointer;
+  }
+
+  .logout-pill:active {
+    transform: scale(0.96);
+  }
+
+  /* 5-Tab Navigation Bar */
+  .nav-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    background: rgba(11, 17, 28, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    padding: 6px;
+    margin-bottom: 16px;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);
+    scrollbar-width: none;
+  }
+  .nav-bar::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    flex: 1 0 auto;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 12px;
+    border-radius: 13px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.18s ease;
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(180deg, #ffe047, #d4af37);
+    color: #080c14;
+    box-shadow:
+      0 6px 16px rgba(212, 175, 55, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+
+  .tab-section { display: none; }
+  .tab-section.active { display: block; }
+
+  /* Dashboard Stats Grid */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .dash-card {
+    background: var(--glass-card);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    padding: 18px 14px;
+    text-align: center;
+    box-shadow:
+      0 12px 28px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  .dash-card.wide {
+    grid-column: span 2;
+    border-color: var(--gold-dim);
+  }
+
+  .dash-num {
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1.15;
+  }
+
+  .dash-num.green { color: var(--success); }
+  .dash-num.warn { color: var(--warn); }
+  .dash-num.red { color: var(--danger); }
+  .dash-num.cyan { color: var(--cyan); }
+
+  .dash-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 6px;
+  }
+
+  /* 3D Glass Panel */
+  .glass-panel {
+    background: var(--glass-card);
+    border: 1px solid var(--gold-dim);
+    border-radius: 22px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow:
+      0 14px 32px rgba(0, 0, 0, 0.58),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .panel-title {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--cyan);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .field-group { margin-bottom: 12px; }
+
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    margin-bottom: 6px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: var(--glass-inset);
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+  }
+
+  input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
+
+  /* Buttons */
+  .btn {
+    border: none;
+    border-radius: 13px;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    transition: transform 0.1s ease, opacity 0.15s ease;
+    box-shadow:
+      0 6px 16px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-gold { width: 100%; background: linear-gradient(180deg, #ffe359, #d4af37); color: #080c14; }
+  .btn-cyan { background: linear-gradient(180deg, #1affdf, #00a896); color: #041318; }
+  .btn-danger { background: linear-gradient(180deg, #ff5e6c, #b91c1c); color: #fff; }
+  .btn-warn { background: linear-gradient(180deg, #fbbf24, #b45309); color: #090d16; }
+  .btn-glass {
+    background: linear-gradient(180deg, rgba(38, 52, 74, 0.9), rgba(20, 29, 43, 0.95));
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .btn-sm { padding: 8px 12px; font-size: 11px; border-radius: 10px; }
+  .btn-xs { padding: 5px 9px; font-size: 10px; border-radius: 8px; }
+
+  /* 3D BULK GENERATION PROGRESS ANIMATION BOX */
+  .bulk-anim-box {
+    display: none;
+    margin-top: 14px;
+    background: linear-gradient(155deg, rgba(10, 18, 30, 0.96), rgba(5, 9, 16, 0.98));
+    border: 1.5px solid var(--cyan);
+    border-radius: 18px;
+    padding: 16px;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(0, 245, 212, 0.16);
+  }
+
+  .cyber-spinner-wrap {
+    position: relative;
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 10px auto;
+  }
+
+  .cyber-ring-outer {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    border-top-color: var(--gold);
+    border-right-color: var(--gold);
+    animation: spinRight 0.9s linear infinite;
+  }
+
+  .cyber-ring-inner {
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    border-bottom-color: var(--cyan);
+    border-left-color: var(--cyan);
+    animation: spinLeft 0.7s linear infinite;
+  }
+
+  .cyber-core-dot {
+    position: absolute;
+    inset: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--gold), var(--cyan));
+    animation: pulseCore 0.8s ease-in-out infinite alternate;
+  }
+
+  @keyframes spinRight { 100% { transform: rotate(360deg); } }
+  @keyframes spinLeft { 100% { transform: rotate(-360deg); } }
+  @keyframes pulseCore { 0% { transform: scale(0.75); opacity: 0.7; } 100% { transform: scale(1.1); opacity: 1; } }
+
+  .prog-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--gold);
+    letter-spacing: 0.8px;
+    margin-bottom: 4px;
+  }
+
+  .prog-sub {
+    font-size: 12px;
+    color: var(--cyan);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .prog-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .prog-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--cyan), var(--gold), var(--success));
+    background-size: 200% 100%;
+    animation: shimmerBar 1.2s linear infinite;
+    transition: width 0.25s ease;
+  }
+
+  @keyframes shimmerBar {
+    0% { background-position: 200% 0; }
+    100% { background-position: 0% 0; }
+  }
+
+  /* INSTANT GENERATED KEYS BOX */
+  .generated-box {
+    display: none;
+    margin-top: 14px;
+    background: rgba(6, 10, 17, 0.94);
+    border: 1px solid rgba(0, 230, 118, 0.45);
+    border-radius: 16px;
+    padding: 12px;
+  }
+
+  /* Bulk Cleanup Grid in View Keys */
+  .bulk-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .bulk-actions-grid .btn-full {
+    grid-column: span 2;
+  }
+
+  /* View Keys Item Cards */
+  .key-card {
+    background: linear-gradient(160deg, rgba(13, 19, 31, 0.96), rgba(8, 12, 20, 0.99));
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  }
+
+  .item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .code-id {
+    font-family: monospace;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--gold);
+    word-break: break-all;
+  }
+
+  .badge {
+    padding: 3px 9px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    flex-shrink: 0;
+  }
+  .badge-ok { background: rgba(0, 230, 118, 0.14); color: var(--success); border: 1px solid rgba(0, 230, 118, 0.35); }
+  .badge-wait { background: rgba(245, 158, 11, 0.15); color: var(--warn); border: 1px solid rgba(245, 158, 11, 0.38); }
+  .badge-ban { background: rgba(255, 71, 87, 0.15); color: var(--danger); border: 1px solid rgba(255, 71, 87, 0.38); }
+
+  .item-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  .live-countdown {
+    font-family: monospace;
+    font-weight: 800;
+    color: var(--cyan);
+    font-size: 13px;
+    letter-spacing: 0.5px;
+  }
+
+  .item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 11px;
+  }
+
+  .dev-sublist {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.12);
+  }
+
+  .dev-sub-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    margin-bottom: 7px;
+  }
+
+  .dev-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: rgba(5, 8, 15, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 11px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+  }
+
+  .dev-id-text {
+    font-family: monospace;
+    font-size: 12px;
+    color: #e2e8f0;
+    word-break: break-all;
+  }
+
+  .toggle-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--glass-inset);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 13px 14px;
+    margin-bottom: 14px;
+  }
+
+  .toggle-box input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--cyan);
+    cursor: pointer;
+  }
+
+  /* Confirmation & Ban Reason Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 6, 12, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9999;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 420px;
+    background: linear-gradient(160deg, #1b273a, #0c121c);
+    border: 1.5px solid var(--gold);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 24px 55px rgba(0, 0, 0, 0.8);
+  }
+
+  .modal-card h3 { font-size: 17px; font-weight: 800; color: var(--gold); margin-bottom: 8px; }
+  .modal-card p { font-size: 13px; color: #cbd5e1; line-height: 1.45; margin-bottom: 14px; }
+  .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<!-- TOP FLOATING SUCCESS NOTIFICATION -->
+<div class="top-toast" id="topToast">
+  <div class="toast-icon" id="toastIcon">✓</div>
+  <div class="toast-content">
+    <h4 id="toastTitle">Saved Successfully</h4>
+    <p id="toastDesc">Changes updated on live server.</p>
+  </div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div class="login-shell" id="loginScreen">
+  <div class="login-ring"><div class="login-core">ZN</div></div>
+  <h2 style="text-align:center;font-size:20px;letter-spacing:1.2px;margin-bottom:4px;">ZAYN FF ADMIN</h2>
+  <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-bottom:18px;">Connect Firebase Realtime Database</p>
+
+  <div class="field-group">
+    <label>Firebase Database URL</label>
+    <input type="text" id="firebaseUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com/">
+  </div>
+  <button class="btn btn-gold" id="connectBtn" onclick="connectFirebase()">CONNECT &amp; LOGIN</button>
+
+  <div id="savedUrlsBox" style="display:none;margin-top:18px;">
+    <label style="color:var(--gold);">Saved Firebase URLs (Tap to Login)</label>
+    <div id="savedUrlsList"></div>
+  </div>
+</div>
+
+<!-- MAIN ADMIN SHELL -->
+<div class="app-shell" id="adminShell" style="display:none;">
+  <!-- TOP BRAND HEADER -->
+  <div class="top-header">
+    <div class="brand-left">
+      <div class="brand-ring"><div class="brand-core">ZN</div></div>
+      <div class="brand-title">
+        <h1 id="headerBrandTitle">ZAYN FF</h1>
+        <span>3D GLASS ADMIN CONTROL</span>
+      </div>
+    </div>
+    <button class="logout-pill" onclick="logoutAdmin()">LOGOUT</button>
+  </div>
+
+  <!-- 5 SEPARATE NAVIGATION TABS -->
+  <div class="nav-bar">
+    <button class="tab-btn active" onclick="openTab('dashTab', this)">DASHBOARD</button>
+    <button class="tab-btn" onclick="openTab('createKeyTab', this)">KEYS</button>
+    <button class="tab-btn" onclick="openTab('viewKeysTab', this)">VIEW KEYS</button>
+    <button class="tab-btn" onclick="openTab('appSettingTab', this)">APP SETTING</button>
+    <button class="tab-btn" onclick="openTab('updateTab', this)">UPDATE</button>
+  </div>
+
+  <!-- 1. DASHBOARD TAB -->
+  <div id="dashTab" class="tab-section active">
+    <div class="dash-grid">
+      <div class="dash-card">
+        <div class="dash-num" id="statTotalKeys">0</div>
+        <div class="dash-label">Total Keys</div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-num green" id="statActiveKeys">0</div>
+        <div class="dash-label">Active Keys</div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-num warn" id="statNotActiveKeys">0</div>
+        <div class="dash-label">Not Active Keys</div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-num red" id="statBannedKeys">0</div>
+        <div class="dash-label">Banned Keys</div>
+      </div>
+      <div class="dash-card wide">
+        <div class="dash-num cyan" id="statTotalDevices">0</div>
+        <div class="dash-label">Total Device</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. KEYS TAB -->
+  <div id="createKeyTab" class="tab-section">
+    <div class="glass-panel">
+      <div class="panel-header">
+        <span class="panel-title">Create License Key</span>
+      </div>
+
+      <div class="toggle-box">
+        <div>
+          <div style="font-size:14px;font-weight:800;color:#fff;">Bulk Key</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Generate multiple auto-keys smoothly (up to 2000+)</div>
+        </div>
+        <input type="checkbox" id="bulkToggle" onchange="toggleBulkMode()">
+      </div>
+
+      <div class="form-row">
+        <div class="field-group" id="customKeyGroup">
+          <label>Custom Key (Optional)</label>
+          <input type="text" id="customKey" placeholder="Auto-generate if empty">
+        </div>
+
+        <div class="field-group" id="bulkCountGroup" style="display:none;">
+          <label style="color:var(--gold);">Bulk Key Quantity</label>
+          <input type="number" id="bulkCount" value="10" min="2" max="5000" placeholder="e.g. 500 or 1000">
+        </div>
+
+        <div class="field-group">
+          <label>Max Devices</label>
+          <input type="number" id="maxDevices" value="1" min="1">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field-group">
+          <label>Duration</label>
+          <input type="number" id="durVal" value="30" min="1">
+        </div>
+        <div class="field-group">
+          <label>Time Unit</label>
+          <select id="durUnit">
+            <option value="60000">Minutes</option>
+            <option value="3600000">Hours</option>
+            <option value="86400000" selected>Days</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-gold" id="createKeyBtn" onclick="createKey()">CREATE KEY</button>
+
+      <!-- 3D LIVE GENERATION ANIMATION PANEL -->
+      <div class="bulk-anim-box" id="bulkAnimBox">
+        <div class="cyber-spinner-wrap">
+          <div class="cyber-ring-outer"></div>
+          <div class="cyber-ring-inner"></div>
+          <div class="cyber-core-dot"></div>
+        </div>
+        <div class="prog-title" id="progTitle">GENERATING BULK KEYS...</div>
+        <div class="prog-sub" id="progSub">0 / 0 Keys Ready (0%)</div>
+        <div class="prog-track">
+          <div class="prog-fill" id="progFill"></div>
+        </div>
+      </div>
+
+      <!-- INSTANT GENERATED KEYS OUTPUT -->
+      <div class="generated-box" id="generatedKeysBox">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:11px;font-weight:800;color:var(--success);letter-spacing:0.7px;">CREATED KEYS (READY TO COPY)</span>
+          <button type="button" class="btn btn-cyan btn-xs" onclick="copyGeneratedBox()">COPY ALL</button>
+        </div>
+        <textarea id="generatedKeysOutput" rows="4" readonly style="font-family:monospace;font-size:13px;color:var(--gold);"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. VIEW KEYS TAB -->
+  <div id="viewKeysTab" class="tab-section">
+    <div class="glass-panel">
+      <div class="panel-header">
+        <span class="panel-title">View Keys (<span id="viewKeyCount">0</span>)</span>
+        <button class="btn btn-glass btn-xs" onclick="syncDatabase(false)">REFRESH</button>
+      </div>
+
+      <div class="bulk-actions-grid">
+        <button class="btn btn-danger" onclick="promptDeleteAllKeys()">DELETE ALL KEYS</button>
+        <button class="btn btn-warn" onclick="promptDeleteNotActiveKeys()">DELETE NOT ACTIVE KEYS</button>
+        <button class="btn btn-danger" onclick="promptDeleteBannedKeys()">DELETE BANNED KEYS</button>
+        <button class="btn btn-glass" onclick="promptDeleteExpiredKeys()">DELETE EXPIRED KEYS</button>
+        <button class="btn btn-danger btn-full" onclick="promptBanAllDevices()">BAN ALL DEVICES</button>
+      </div>
+
+      <div class="field-group">
+        <input type="text" id="keySearch" placeholder="Search key or device ID..." oninput="resetRenderLimit(); renderViewKeys()">
+      </div>
+      <div id="viewKeysContainer"><div class="item-meta">No keys found.</div></div>
+      <button class="btn btn-glass" id="loadMoreBtn" style="width:100%;display:none;margin-top:8px;" onclick="loadMoreKeys()">LOAD MORE KEYS</button>
+    </div>
+  </div>
+
+  <!-- 4. APP SETTING TAB -->
+  <div id="appSettingTab" class="tab-section">
+    <div class="glass-panel">
+      <div class="panel-header">
+        <span class="panel-title">App Setting</span>
+      </div>
+      <div class="field-group">
+        <label>App Name</label>
+        <input type="text" id="appName" placeholder="ZAYN FF">
+      </div>
+      <div class="field-group">
+        <label>Logo URL (Direct PNG/JPG)</label>
+        <input type="text" id="logoUrl" placeholder="https://...">
+      </div>
+      <div class="field-group">
+        <label>Join Channel Link</label>
+        <input type="text" id="joinLink" placeholder="https://t.me/...">
+      </div>
+      <div class="field-group">
+        <label>Contact Admin Link (Banned Screen)</label>
+        <input type="text" id="contactLink" placeholder="https://t.me/ZAYNBHAI">
+      </div>
+      <button class="btn btn-cyan" id="saveAppBtn" style="width:100%;" onclick="saveAppSettings()">SAVE APP SETTING</button>
+    </div>
+  </div>
+
+  <!-- 5. UPDATE TAB -->
+  <div id="updateTab" class="tab-section">
+    <div class="glass-panel">
+      <div class="panel-header">
+        <span class="panel-title">App Update Control</span>
+      </div>
+      <div class="toggle-box">
+        <div>
+          <div style="font-size:14px;font-weight:800;color:#fff;">Force Update Mode</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Turn ON to lock users on update dialog</div>
+        </div>
+        <input type="checkbox" id="updateEnabled">
+      </div>
+      <div class="field-group">
+        <label>Update Download Link</label>
+        <input type="text" id="updateLink" placeholder="https://t.me/...">
+      </div>
+      <button class="btn btn-gold" id="saveUpdateBtn" onclick="saveUpdateSettings()">SAVE UPDATE SETTING</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRMATION & BAN REASON MODAL -->
+<div class="modal-overlay" id="actionModal">
+  <div class="modal-card">
+    <h3 id="modalTitle">Confirm Action</h3>
+    <p id="modalMsg">Are you sure?</p>
+    <div id="banReasonBox" style="display:none;margin-bottom:10px;">
+      <label style="color:var(--gold);">Ban Reason</label>
+      <textarea id="banReasonText" rows="3" placeholder="Enter ban reason (shown to user)..."></textarea>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-glass" onclick="closeModal()">CANCEL</button>
+      <button class="btn btn-danger" id="modalOkBtn">CONFIRM</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_ACTIVE_URL = "zaynff_admin_active_url";
+  const STORAGE_SAVED_URLS = "zaynff_admin_saved_urls";
+  const STORAGE_CACHED_SETTINGS = "zaynff_admin_cached_settings";
+
+  let DB_URL = "";
+  let firebaseEventSource = null;
+  let syncIntervalId = null;
+  let countdownIntervalId = null;
+  let isSyncInFlight = false;
+  let dbState = { settings: {}, keys: {}, banned_devices: {} };
+  let toastTimer = null;
+  let isBulkBusy = false;
+  let renderLimit = 60;
+
+  let isAppSettingsEdited = false;
+  let isUpdateSettingsEdited = false;
+  let initialSettingsSynced = false;
+
+  // Universal Clipboard Copy (Works inside Android WebView, Sketchware APKs & all browsers)
+  function copyToClipboardUniversal(text) {
+    if (!text) return false;
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "0";
+      ta.style.left = "-9999px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      if (ok) return true;
+    } catch (e) {}
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+      return true;
+    }
+    return false;
+  }
+
+  // Smart dynamic countdown with NO leading zero on the first unit:
+  // >= 1 day: D:HH:MM:SS | >= 1 hr: H:MM:SS | >= 1 min: M:SS | < 1 min: S
+  function formatPureCountdown(ms) {
+    const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    const hStr = String(hours).padStart(2, "0");
+    const mStr = String(minutes).padStart(2, "0");
+    const sStr = String(seconds).padStart(2, "0");
+
+    if (days > 0) {
+      return `${days}:${hStr}:${mStr}:${sStr}`;
+    }
+    if (hours > 0) {
+      return `${hours}:${mStr}:${sStr}`;
+    }
+    if (minutes > 0) {
+      return `${minutes}:${sStr}`;
+    }
+    return `${seconds}`;
+  }
+
+  function getRemainingMsForKey(v, now) {
+    const durationMs = v.duration_ms || 0;
+    const firstLogin = v.first_login || 0;
+    if (firstLogin > 0) {
+      return Math.max(0, durationMs - (now - firstLogin));
+    }
+    return durationMs;
+  }
+
+  function tickAllLiveCountdowns() {
+    const now = Date.now();
+    document.querySelectorAll("[data-countdown-key]").forEach(el => {
+      const k = el.getAttribute("data-countdown-key");
+      const v = dbState.keys ? dbState.keys[k] : null;
+      if (!v) return;
+      const remMs = getRemainingMsForKey(v, now);
+      el.innerText = formatPureCountdown(remMs);
+    });
+  }
+
+  function cleanFirebaseUrl(raw) {
+    let u = (raw || "").trim();
+    while (u.endsWith("/")) u = u.slice(0, -1);
+    return u;
+  }
+
+  function getSavedUrls() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_SAVED_URLS) || "[]");
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveUrlToHistory(url) {
+    let list = getSavedUrls().filter(item => item !== url);
+    list.unshift(url);
+    if (list.length > 8) list = list.slice(0, 8);
+    localStorage.setItem(STORAGE_SAVED_URLS, JSON.stringify(list));
+  }
+
+  function deleteSavedUrl(url, e) {
+    e.stopPropagation();
+    const list = getSavedUrls().filter(item => item !== url);
+    localStorage.setItem(STORAGE_SAVED_URLS, JSON.stringify(list));
+    renderSavedUrls();
+  }
+
+  function renderSavedUrls() {
+    const list = getSavedUrls();
+    const box = document.getElementById("savedUrlsBox");
+    const container = document.getElementById("savedUrlsList");
+    if (!list.length) {
+      box.style.display = "none";
+      return;
+    }
+    box.style.display = "block";
+    container.innerHTML = list.map(u => `
+      <div class="saved-url-row" onclick="quickLoginUrl('${u.replace(/'/g, "\\'")}')">
+        <span class="saved-url-text">${u}</span>
+        <button class="btn btn-danger btn-xs" onclick="deleteSavedUrl('${u.replace(/'/g, "\\'")}', event)">✕</button>
+      </div>
+    `).join("");
+  }
+
+  function quickLoginUrl(url) {
+    document.getElementById("firebaseUrlInput").value = url;
+    connectFirebase();
+  }
+
+  function saveSettingsCache(partialObj) {
+    try {
+      const prev = JSON.parse(localStorage.getItem(STORAGE_CACHED_SETTINGS) || "{}");
+      const merged = Object.assign({}, prev, partialObj);
+      localStorage.setItem(STORAGE_CACHED_SETTINGS, JSON.stringify(merged));
+    } catch (e) {}
+  }
+
+  function restoreSettingsCache() {
+    try {
+      const cached = JSON.parse(localStorage.getItem(STORAGE_CACHED_SETTINGS) || "{}");
+      if (cached.app_name !== undefined) document.getElementById("appName").value = cached.app_name;
+      if (cached.logo_url !== undefined) document.getElementById("logoUrl").value = cached.logo_url;
+      if (cached.join_link !== undefined) document.getElementById("joinLink").value = cached.join_link;
+      if (cached.contact_link !== undefined) document.getElementById("contactLink").value = cached.contact_link;
+      if (cached.update_link !== undefined) document.getElementById("updateLink").value = cached.update_link;
+      if (typeof cached.update_enabled === "boolean") {
+        document.getElementById("updateEnabled").checked = cached.update_enabled;
+      }
+    } catch (e) {}
+  }
+
+  ["appName", "logoUrl", "joinLink", "contactLink"].forEach(id => {
+    document.getElementById(id).addEventListener("input", () => {
+      isAppSettingsEdited = true;
+    });
+  });
+  document.getElementById("updateLink").addEventListener("input", () => {
+    isUpdateSettingsEdited = true;
+  });
+  document.getElementById("updateEnabled").addEventListener("change", () => {
+    isUpdateSettingsEdited = true;
+  });
+
+  function startRealtimeFirebaseStream() {
+    if (firebaseEventSource) {
+      firebaseEventSource.close();
+      firebaseEventSource = null;
+    }
+    if (!DB_URL || typeof EventSource === "undefined") return;
+
+    try {
+      firebaseEventSource = new EventSource(`${DB_URL}/.json`);
+      firebaseEventSource.addEventListener("put", (e) => {
+        if (isBulkBusy) return;
+        try {
+          const msg = JSON.parse(e.data);
+          applyStreamPatch(msg.path, msg.data);
+        } catch (err) {}
+      });
+      firebaseEventSource.addEventListener("patch", (e) => {
+        if (isBulkBusy) return;
+        try {
+          const msg = JSON.parse(e.data);
+          if (msg.data && typeof msg.data === "object") {
+            Object.entries(msg.data).forEach(([subPath, val]) => {
+              const fullPath = (msg.path === "/" ? "" : msg.path) + "/" + subPath;
+              applyStreamPatch(fullPath, val);
+            });
+          }
+        } catch (err) {}
+      });
+    } catch (err) {}
+  }
+
+  function applyStreamPatch(path, value) {
+    if (!path || path === "/") {
+      applyDatabaseSnapshot(value || {}, false);
+      return;
+    }
+    const parts = path.split("/").filter(Boolean);
+    if (parts.length === 0) return;
+
+    let target = dbState;
+    for (let i = 0; i < parts.length - 1; i++) {
+      const part = parts[i];
+      if (!target[part] || typeof target[part] !== "object") {
+        target[part] = {};
+      }
+      target = target[part];
+    }
+
+    const lastKey = parts[parts.length - 1];
+    if (value === null) {
+      delete target[lastKey];
+    } else {
+      target[lastKey] = value;
+    }
+
+    updateDashboard();
+    renderViewKeys();
+  }
+
+  async function connectFirebase() {
+    const url = cleanFirebaseUrl(document.getElementById("firebaseUrlInput").value);
+    if (!url || !url.startsWith("http")) {
+      showTopToast("Invalid URL", "Please enter a valid Firebase Database URL.", true);
+      return;
+    }
+
+    const btn = document.getElementById("connectBtn");
+    btn.disabled = true;
+    btn.innerText = "CONNECTING...";
+
+    try {
+      const res = await fetch(`${url}/.json?nocache=${Date.now()}`, {
+        cache: "no-store",
+        headers: { "Cache-Control": "no-cache" }
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+
+      const initialData = (await res.json()) || {};
+      DB_URL = url;
+      localStorage.setItem(STORAGE_ACTIVE_URL, url);
+      saveUrlToHistory(url);
+
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("adminShell").style.display = "block";
+      restoreSettingsCache();
+
+      applyDatabaseSnapshot(initialData, true);
+      showTopToast("Connected", "Live Real-Time Sync Active!");
+
+      startRealtimeFirebaseStream();
+
+      if (syncIntervalId) clearInterval(syncIntervalId);
+      syncIntervalId = setInterval(() => syncDatabase(false), 900);
+
+      if (countdownIntervalId) clearInterval(countdownIntervalId);
+      countdownIntervalId = setInterval(tickAllLiveCountdowns, 1000);
+    } catch (e) {
+      showTopToast("Connection Failed", "Check your Firebase URL or Database Rules.", true);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "CONNECT & LOGIN";
+    }
+  }
+
+  function logoutAdmin() {
+    if (firebaseEventSource) {
+      firebaseEventSource.close();
+      firebaseEventSource = null;
+    }
+    if (syncIntervalId) clearInterval(syncIntervalId);
+    if (countdownIntervalId) clearInterval(countdownIntervalId);
+    syncIntervalId = null;
+    countdownIntervalId = null;
+    localStorage.removeItem(STORAGE_ACTIVE_URL);
+    DB_URL = "";
+    initialSettingsSynced = false;
+    isAppSettingsEdited = false;
+    isUpdateSettingsEdited = false;
+
+    document.getElementById("adminShell").style.display = "none";
+    document.getElementById("loginScreen").style.display = "block";
+    renderSavedUrls();
+    showTopToast("Logged Out", "Select or enter a Firebase URL to login.");
+  }
+
+  function showTopToast(title, desc, isError = false) {
+    const toast = document.getElementById("topToast");
+    const icon = document.getElementById("toastIcon");
+    document.getElementById("toastTitle").innerText = title;
+    document.getElementById("toastDesc").innerText = desc;
+
+    if (isError) {
+      toast.classList.add("error");
+      icon.innerText = "!";
+    } else {
+      toast.classList.remove("error");
+      icon.innerText = "✓";
+    }
+
+    toast.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove("show");
+    }, 3200);
+  }
+
+  function resetRenderLimit() {
+    renderLimit = 60;
+  }
+
+  function loadMoreKeys() {
+    renderLimit += 80;
+    renderViewKeys();
+  }
+
+  function openTab(tabId, btnEl) {
+    document.querySelectorAll(".tab-section").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+    document.getElementById(tabId).classList.add("active");
+    btnEl.classList.add("active");
+
+    if (tabId === "viewKeysTab") {
+      syncDatabase(false);
+    }
+  }
+
+  function toggleBulkMode() {
+    const isBulk = document.getElementById("bulkToggle").checked;
+    document.getElementById("customKeyGroup").style.display = isBulk ? "none" : "block";
+    document.getElementById("bulkCountGroup").style.display = isBulk ? "block" : "none";
+    document.getElementById("createKeyBtn").innerText = isBulk ? "CREATE BULK KEYS" : "CREATE KEY";
+  }
+
+  async function fbRequest(path, method = "GET", payload = null) {
+    const opts = {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-cache, no-store, must-revalidate",
+        "Pragma": "no-cache"
+      },
+      cache: "no-store"
+    };
+    if (payload !== null) opts.body = JSON.stringify(payload);
+    const sep = path.includes("?") ? "&" : "?";
+    const res = await fetch(`${DB_URL}${path}.json${sep}nocache=${Date.now()}`, opts);
+    if (!res.ok) throw new Error("Network error: " + res.status);
+    return res.json();
+  }
+
+  function openModal({ title, msg, askReason = false, okLabel = "CONFIRM", onConfirm }) {
+    document.getElementById("modalTitle").innerText = title;
+    document.getElementById("modalMsg").innerText = msg;
+    document.getElementById("modalOkBtn").innerText = okLabel;
+    const box = document.getElementById("banReasonBox");
+    const txt = document.getElementById("banReasonText");
+    txt.value = "";
+    box.style.display = askReason ? "block" : "none";
+
+    document.getElementById("modalOkBtn").onclick = () => {
+      const reason = txt.value.trim() || "Violated terms of service.";
+      closeModal();
+      onConfirm(reason);
+    };
+    document.getElementById("actionModal").style.display = "flex";
+  }
+
+  function closeModal() {
+    document.getElementById("actionModal").style.display = "none";
+  }
+
+  function applyDatabaseSnapshot(data, firstLoad = false) {
+    const safeData = data && typeof data === "object" ? data : {};
+    dbState = {
+      settings: safeData.settings && typeof safeData.settings === "object" ? safeData.settings : {},
+      keys: safeData.keys && typeof safeData.keys === "object" ? safeData.keys : {},
+      banned_devices: safeData.banned_devices && typeof safeData.banned_devices === "object" ? safeData.banned_devices : {}
+    };
+
+    if (dbState.settings.app_name) {
+      document.getElementById("headerBrandTitle").innerText = dbState.settings.app_name;
+    }
+
+    if ((firstLoad || !initialSettingsSynced) && !isAppSettingsEdited) {
+      if (dbState.settings.app_name !== undefined) document.getElementById("appName").value = dbState.settings.app_name;
+      if (dbState.settings.logo_url !== undefined) document.getElementById("logoUrl").value = dbState.settings.logo_url;
+      if (dbState.settings.join_link !== undefined) document.getElementById("joinLink").value = dbState.settings.join_link;
+      if (dbState.settings.contact_link !== undefined) document.getElementById("contactLink").value = dbState.settings.contact_link;
+    }
+
+    if ((firstLoad || !initialSettingsSynced) && !isUpdateSettingsEdited) {
+      if (dbState.settings.update_link !== undefined) document.getElementById("updateLink").value = dbState.settings.update_link;
+      document.getElementById("updateEnabled").checked = !!dbState.settings.update_enabled;
+    }
+
+    if (!initialSettingsSynced && Object.keys(dbState.settings).length > 0) {
+      saveSettingsCache(dbState.settings);
+      initialSettingsSynced = true;
+    }
+
+    updateDashboard();
+    renderViewKeys();
+  }
+
+  async function syncDatabase(firstLoad = false) {
+    if (isBulkBusy || !DB_URL || isSyncInFlight) return;
+    isSyncInFlight = true;
+    try {
+      const data = await fbRequest("");
+      applyDatabaseSnapshot(data, firstLoad);
+    } catch (e) {
+      updateDashboard();
+      renderViewKeys();
+    } finally {
+      isSyncInFlight = false;
+    }
+  }
+
+  function updateDashboard() {
+    const keys = dbState.keys || {};
+    const entries = Object.values(keys).filter(k => k && typeof k === "object");
+
+    let totalKeys = entries.length;
+    let activeKeys = 0;
+    let notActiveKeys = 0;
+    let bannedKeys = 0;
+    let totalDevicesAcrossKeys = 0;
+
+    entries.forEach(k => {
+      const devCount = k.devices && typeof k.devices === "object" ? Object.keys(k.devices).length : 0;
+      totalDevicesAcrossKeys += devCount;
+
+      if (k.banned) {
+        bannedKeys++;
+      } else if (devCount > 0 || (k.first_login && k.first_login > 0)) {
+        activeKeys++;
+      } else {
+        notActiveKeys++;
+      }
+    });
+
+    document.getElementById("statTotalKeys").innerText = totalKeys;
+    document.getElementById("statActiveKeys").innerText = activeKeys;
+    document.getElementById("statNotActiveKeys").innerText = notActiveKeys;
+    document.getElementById("statBannedKeys").innerText = bannedKeys;
+    document.getElementById("statTotalDevices").innerText = totalDevicesAcrossKeys;
+  }
+
+  function makeRandomKey() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let res = "ZAYN-";
+    for (let i = 0; i < 8; i++) res += chars[Math.floor(Math.random() * chars.length)];
+    return res;
+  }
+
+  function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  function copyGeneratedBox() {
+    const box = document.getElementById("generatedKeysOutput");
+    const val = box ? box.value : "";
+    if (!val) {
+      showTopToast("Empty", "No keys available to copy.", true);
+      return;
+    }
+    copyToClipboardUniversal(val);
+    showTopToast("Copied", "All created keys copied to clipboard.");
+  }
+
+  async function createKey() {
+    if (isBulkBusy) return;
+    const isBulk = document.getElementById("bulkToggle").checked;
+    const max_devices = parseInt(document.getElementById("maxDevices").value) || 1;
+    const durVal = parseInt(document.getElementById("durVal").value) || 1;
+    const durUnit = parseInt(document.getElementById("durUnit").value) || 86400000;
+    const duration_ms = durVal * durUnit;
+    const btn = document.getElementById("createKeyBtn");
+
+    if (isBulk) {
+      const count = Math.max(1, Math.min(5000, parseInt(document.getElementById("bulkCount").value) || 1));
+      isBulkBusy = true;
+      btn.disabled = true;
+
+      const animBox = document.getElementById("bulkAnimBox");
+      const progTitle = document.getElementById("progTitle");
+      const progSub = document.getElementById("progSub");
+      const progFill = document.getElementById("progFill");
+
+      animBox.style.display = "block";
+      progTitle.innerText = "GENERATING BULK KEYS...";
+      progSub.innerText = `0 / ${count} Keys Ready (0%)`;
+      progFill.style.width = "0%";
+
+      const generatedList = [];
+      const existingKeys = dbState.keys || {};
+      const seen = new Set(Object.keys(existingKeys));
+      const CHUNK_SIZE = 150;
+
+      try {
+        let createdSoFar = 0;
+        while (createdSoFar < count) {
+          const currentBatchSize = Math.min(CHUNK_SIZE, count - createdSoFar);
+          const batchPayload = {};
+
+          for (let i = 0; i < currentBatchSize; i++) {
+            let k = makeRandomKey();
+            while (seen.has(k)) k = makeRandomKey();
+            seen.add(k);
+            generatedList.push(k);
+            const keyObj = {
+              max_devices,
+              duration_ms,
+              first_login: 0,
+              banned: false,
+              ban_reason: "",
+              devices: {}
+            };
+            batchPayload[k] = keyObj;
+            dbState.keys[k] = keyObj;
+          }
+
+          await fbRequest("/keys", "PATCH", batchPayload);
+          createdSoFar += currentBatchSize;
+
+          const pct = Math.round((createdSoFar / count) * 100);
+          progSub.innerText = `${createdSoFar} / ${count} Keys Ready (${pct}%)`;
+          progFill.style.width = `${pct}%`;
+
+          updateDashboard();
+          renderViewKeys();
+          await sleep(40);
+        }
+
+        progTitle.innerText = "ALL KEYS GENERATED!";
+        const joinedKeys = generatedList.join("\n");
+        document.getElementById("generatedKeysBox").style.display = "block";
+        document.getElementById("generatedKeysOutput").value = joinedKeys;
+
+        copyToClipboardUniversal(joinedKeys);
+        showTopToast("Bulk Keys Created Successfully", `${count} keys generated & copied.`);
+        setTimeout(() => { animBox.style.display = "none"; }, 1200);
+      } catch (err) {
+        showTopToast("Bulk Generation Failed", "Check internet connection and try again.", true);
+        animBox.style.display = "none";
+      } finally {
+        isBulkBusy = false;
+        btn.disabled = false;
+      }
+    } else {
+      const rawKey = document.getElementById("customKey").value.trim() || makeRandomKey();
+      const cleanKey = rawKey.replace(/[.#$\[\]\/]/g, "");
+      if (!cleanKey) return;
+
+      btn.disabled = true;
+      const newKeyObj = {
+        max_devices,
+        duration_ms,
+        first_login: 0,
+        banned: false,
+        ban_reason: "",
+        devices: {}
+      };
+
+      try {
+        await fbRequest(`/keys/${cleanKey}`, "PUT", newKeyObj);
+
+        dbState.keys[cleanKey] = newKeyObj;
+        updateDashboard();
+        renderViewKeys();
+
+        document.getElementById("customKey").value = "";
+        document.getElementById("generatedKeysBox").style.display = "block";
+        document.getElementById("generatedKeysOutput").value = cleanKey;
+
+        copyToClipboardUniversal(cleanKey);
+        showTopToast("Key Generated Successfully", `Key "${cleanKey}" created & copied.`);
+      } catch (err) {
+        showTopToast("Key Creation Failed", "Unable to save key to server.", true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  }
+
+  async function saveAppSettings() {
+    const btn = document.getElementById("saveAppBtn");
+    btn.disabled = true;
+    const appNameVal = document.getElementById("appName").value.trim() || "ZAYN FF";
+    const payload = {
+      app_name: appNameVal,
+      logo_url: document.getElementById("logoUrl").value.trim(),
+      join_link: document.getElementById("joinLink").value.trim(),
+      contact_link: document.getElementById("contactLink").value.trim()
+    };
+    try {
+      await fbRequest("/settings", "PATCH", payload);
+      saveSettingsCache(payload);
+      isAppSettingsEdited = false;
+      document.getElementById("headerBrandTitle").innerText = appNameVal;
+      showTopToast("App Settings Saved", `Name "${appNameVal}" & links updated live.`);
+      syncDatabase();
+    } catch (err) {
+      showTopToast("Save Failed", "Could not update app settings.", true);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function saveUpdateSettings() {
+    const btn = document.getElementById("saveUpdateBtn");
+    btn.disabled = true;
+    const isEnabled = document.getElementById("updateEnabled").checked;
+    const linkVal = document.getElementById("updateLink").value.trim();
+    const payload = {
+      update_enabled: isEnabled,
+      update_link: linkVal
+    };
+    try {
+      await fbRequest("/settings", "PATCH", payload);
+      saveSettingsCache(payload);
+      isUpdateSettingsEdited = false;
+      showTopToast(
+        "Update Settings Saved",
+        isEnabled ? "Force Update ON & link saved." : "Force Update OFF & link saved."
+      );
+      syncDatabase();
+    } catch (err) {
+      showTopToast("Update Save Failed", "Could not save update settings.", true);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function renderViewKeys() {
+    const keys = dbState.keys || {};
+    const bannedDevices = dbState.banned_devices || {};
+    const query = (document.getElementById("keySearch").value || "").toLowerCase();
+    const now = Date.now();
+
+    const entries = Object.entries(keys)
+      .filter(([k, v]) => {
+        if (!v || typeof v !== "object") return false;
+        if (k.toLowerCase().includes(query)) return true;
+        if (v.devices && typeof v.devices === "object") {
+          return Object.keys(v.devices).some(d => d.toLowerCase().includes(query));
+        }
+        return false;
+      })
+      .reverse();
+
+    document.getElementById("viewKeyCount").innerText = entries.length;
+    const container = document.getElementById("viewKeysContainer");
+    const loadMoreBtn = document.getElementById("loadMoreBtn");
+
+    if (!entries.length) {
+      container.innerHTML = `<div class="item-meta">No keys found.</div>`;
+      loadMoreBtn.style.display = "none";
+      return;
+    }
+
+    const visibleEntries = entries.slice(0, renderLimit);
+    loadMoreBtn.style.display = entries.length > renderLimit ? "block" : "none";
+    if (entries.length > renderLimit) {
+      loadMoreBtn.innerText = `LOAD MORE (${entries.length - renderLimit} REMAINING)`;
+    }
+
+    container.innerHTML = visibleEntries.map(([k, v]) => {
+      const devList = v.devices && typeof v.devices === "object" ? Object.keys(v.devices) : [];
+      const used = devList.length;
+      const maxDev = v.max_devices || 1;
+      const remMs = getRemainingMsForKey(v, now);
+      const timerStr = formatPureCountdown(remMs);
+      const isExpired = (v.first_login && v.first_login > 0) && remMs <= 0;
+      const safeEscKey = k.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+
+      let statusBadge = "";
+      if (v.banned) {
+        statusBadge = `<span class="badge badge-ban">BANNED</span>`;
+      } else if (isExpired) {
+        statusBadge = `<span class="badge badge-ban">EXPIRED</span>`;
+      } else if (used > 0 || (v.first_login && v.first_login > 0)) {
+        statusBadge = `<span class="badge badge-ok">ACTIVE</span>`;
+      } else {
+        statusBadge = `<span class="badge badge-wait">NOT ACTIVE</span>`;
+      }
+
+      const devicesHtml = devList.length === 0
+        ? `<div class="item-meta" style="font-style:italic;">No device logged in yet.</div>`
+        : devList.map(devId => {
+            const banVal = bannedDevices[devId];
+            const isDevBanned = banVal !== undefined && banVal !== false && banVal !== null;
+            const safeDevId = devId.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+            return `
+              <div class="dev-row">
+                <div>
+                  <div class="dev-id-text">${devId}</div>
+                  ${isDevBanned ? `<div style="font-size:10px;color:var(--danger);font-weight:700;">BANNED (${banVal})</div>` : ""}
+                </div>
+                <div style="display:flex;gap:5px;flex-shrink:0;">
+                  <button type="button" class="btn btn-glass btn-xs" onclick="copyStr('${safeDevId}')">COPY</button>
+                  ${isDevBanned
+                    ? `<button type="button" class="btn btn-cyan btn-xs" onclick="promptUnbanDevice('${safeDevId}')">UNBAN</button>`
+                    : `<button type="button" class="btn btn-danger btn-xs" onclick="promptBanSingleDevice('${safeDevId}')">BAN DEV</button>`}
+                </div>
+              </div>
+            `;
+          }).join("");
+
+      return `
+        <div class="key-card">
+          <div class="item-head">
+            <span class="code-id">${k}</span>
+            ${statusBadge}
+          </div>
+          <div class="item-meta">
+            Devices Logged In: <b>${used} / ${maxDev}</b> &bull; <span class="live-countdown" data-countdown-key="${k}">${timerStr}</span>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="btn btn-glass btn-sm" onclick="copyStr('${safeEscKey}')">COPY KEY</button>
+            <button type="button" class="btn btn-cyan btn-sm" onclick="promptResetKey('${safeEscKey}')">RESET</button>
+            ${v.banned
+              ? `<button type="button" class="btn btn-cyan btn-sm" onclick="unbanKeyDirect('${safeEscKey}')">UNBAN KEY</button>`
+              : `<button type="button" class="btn btn-danger btn-sm" onclick="banKeyDirect('${safeEscKey}')">BAN KEY</button>`}
+            <button type="button" class="btn btn-danger btn-sm" onclick="promptDeleteKey('${safeEscKey}')">DELETE</button>
+          </div>
+          <div class="dev-sublist">
+            <div class="dev-sub-title">Logged In Devices (${used}/${maxDev})</div>
+            ${devicesHtml}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function banKeyDirect(k) {
+    if (dbState.keys[k]) dbState.keys[k].banned = true;
+    renderViewKeys();
+    updateDashboard();
+    await fbRequest(`/keys/${k}`, "PATCH", { banned: true, ban_reason: "" });
+    showTopToast("Key Banned", `License key "${k}" has been banned.`);
+  }
+
+  async function unbanKeyDirect(k) {
+    if (dbState.keys[k]) dbState.keys[k].banned = false;
+    renderViewKeys();
+    updateDashboard();
+    await fbRequest(`/keys/${k}`, "PATCH", { banned: false, ban_reason: "" });
+    showTopToast("Key Unbanned", `License key "${k}" is active again.`);
+  }
+
+  function promptResetKey(k) {
+    openModal({
+      title: `Reset Key: ${k}`,
+      msg: "Remove all bound devices from this key?",
+      askReason: false,
+      okLabel: "RESET",
+      onConfirm: async () => {
+        if (dbState.keys[k]) {
+          dbState.keys[k].devices = {};
+          dbState.keys[k].first_login = 0;
+        }
+        renderViewKeys();
+        updateDashboard();
+        await fbRequest(`/keys/${k}`, "PATCH", { devices: {}, first_login: 0 });
+        showTopToast("Key Reset Successful", `All devices cleared for "${k}".`);
+      }
+    });
+  }
+
+  function promptDeleteKey(k) {
+    openModal({
+      title: `Delete Key: ${k}`,
+      msg: "Permanently delete this license key?",
+      askReason: false,
+      okLabel: "DELETE",
+      onConfirm: async () => {
+        delete dbState.keys[k];
+        renderViewKeys();
+        updateDashboard();
+        await fbRequest(`/keys/${k}`, "DELETE");
+        showTopToast("Key Deleted", `License key "${k}" removed.`);
+      }
+    });
+  }
+
+  function promptDeleteAllKeys() {
+    openModal({
+      title: "Delete ALL Keys",
+      msg: "Are you sure you want to permanently delete ALL license keys?",
+      askReason: false,
+      okLabel: "DELETE ALL",
+      onConfirm: async () => {
+        dbState.keys = {};
+        renderViewKeys();
+        updateDashboard();
+        await fbRequest("/keys", "DELETE");
+        showTopToast("All Keys Deleted", "Every license key has been removed.");
+      }
+    });
+  }
+
+  function promptDeleteNotActiveKeys() {
+    const keys = dbState.keys || {};
+    const targets = Object.entries(keys).filter(([_, v]) => {
+      if (!v || v.banned) return false;
+      const devCount = v.devices ? Object.keys(v.devices).length : 0;
+      return devCount === 0 && (!v.first_login || v.first_login === 0);
+    });
+    if (!targets.length) { showTopToast("No Keys Found", "No Not-Active keys to delete.", true); return; }
+    openModal({
+      title: `Delete Not Active Keys (${targets.length})`,
+      msg: `Permanently delete ${targets.length} unused/not-active license keys?`,
+      askReason: false,
+      okLabel: "DELETE",
+      onConfirm: async () => {
+        const patch = {};
+        targets.forEach(([k]) => {
+          patch[k] = null;
+          delete dbState.keys[k];
+        });
+        renderViewKeys();
+        updateDashboard();
+        await fbRequest("/keys", "PATCH", patch);
+        showTopToast("Not Active Keys Deleted", `${targets.length} unused keys removed.`);
+      }
+    });
+  }
+
+  function promptDeleteBannedKeys() {
+    const keys = dbState.keys || {};
+    const targets = Object.entries(keys).filter(([_, v]) => v && v.banned);
+    if (!targets.length) { showTopToast("No Keys Found", "No Banned keys to delete.", true); return; }
+    openModal({
+      title: `Delete Banned Keys (${targets.length})`,
+      msg: `Permanently delete ${targets.length} banned license keys?`,
+      askReason: false,
+      okLabel: "DELETE",
+      onConfirm: async () => {
+        const patch = {};
+        targets.forEach(([k]) => {
+          patch[k] = null;
+          delete dbState.keys[k];
+        });
+        renderViewKeys();
+        updateDashboard();
+        await fbRequest("/keys", "PATCH", patch);
+        showTopToast("Banned Keys Deleted", `${targets.length} banned keys removed.`);
+      }
+    });
+  }
+
+  function promptDeleteExpiredKeys() {
+    const keys = dbState.keys || {};
+    const now = Date.now();
+    const targets = Object.entries(keys).filter(([_, v]) => {
+      if (!v) return false;
+      return (v.first_login && v.first_login > 0) && ((now - v.first_login) >= (v.duration_ms || 0));
+    });
+    if (!targets.length) { showTopToast("No Keys Found", "No Expired keys to delete.", true); return; }
+    openModal({
+      title: `Delete Expired Keys (${targets.length})`,
+      msg: `Permanently delete ${targets.length} expired license keys?`,
+      askReason: false,
+      okLabel: "DELETE",
+      onConfirm: async () => {
+        const patch = {};
+        targets.forEach(([k]) => {
+          patch[k] = null;
+          delete dbState.keys[k];
+        });
+        renderViewKeys();
+        updateDashboard();
+        await fbRequest("/keys", "PATCH", patch);
+        showTopToast("Expired Keys Deleted", `${targets.length} expired keys removed.`);
+      }
+    });
+  }
+
+  function promptBanSingleDevice(devId) {
+    openModal({
+      title: `Ban Device: ${devId}`,
+      msg: "Confirm banning this device and write the reason below:",
+      askReason: true,
+      okLabel: "BAN DEVICE",
+      onConfirm: async (reason) => {
+        dbState.banned_devices[devId] = reason;
+        renderViewKeys();
+        await fbRequest(`/banned_devices/${devId}`, "PUT", reason);
+        showTopToast("Device Banned", `Device ${devId} has been banned.`);
+      }
+    });
+  }
+
+  function promptBanAllDevices() {
+    const keys = dbState.keys || {};
+    const allIds = new Set();
+    Object.values(keys).forEach(v => {
+      if (v && v.devices) Object.keys(v.devices).forEach(id => allIds.add(id));
+    });
+    if (allIds.size === 0) {
+      showTopToast("No Devices Found", "No connected devices available to ban.", true);
+      return;
+    }
+    openModal({
+      title: `Ban ALL (${allIds.size}) Devices`,
+      msg: "Enter one ban reason below. It will apply to all devices:",
+      askReason: true,
+      okLabel: "BAN ALL",
+      onConfirm: async (reason) => {
+        const patch = {};
+        allIds.forEach(id => {
+          patch[id] = reason;
+          dbState.banned_devices[id] = reason;
+        });
+        renderViewKeys();
+        await fbRequest("/banned_devices", "PATCH", patch);
+        showTopToast("All Devices Banned", `${allIds.size} devices banned with your reason.`);
+      }
+    });
+  }
+
+  function promptUnbanDevice(devId) {
+    openModal({
+      title: `Unban Device: ${devId}`,
+      msg: "Restore access for this device?",
+      askReason: false,
+      okLabel: "UNBAN",
+      onConfirm: async () => {
+        delete dbState.banned_devices[devId];
+        renderViewKeys();
+        await fbRequest(`/banned_devices/${devId}`, "DELETE");
+        showTopToast("Device Unbanned", `Device ${devId} access restored.`);
+      }
+    });
+  }
+
+  function copyStr(text) {
+    copyToClipboardUniversal(text);
+    showTopToast("Copied", `"${text}" copied to clipboard.`);
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    renderSavedUrls();
+    restoreSettingsCache();
+    const activeUrl = localStorage.getItem(STORAGE_ACTIVE_URL);
+    if (activeUrl) {
+      document.getElementById("firebaseUrlInput").value = activeUrl;
+      connectFirebase();
+    }
+  });
+</script>
+</body>
+</html>
