@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Admin Panel - ZAYN FF</title>
+<style>
+  :root {
+    --bg: #070a10;
+    --card: #121824;
+    --border: #233047;
+    --accent: #00e5ff;
+    --text: #e2e8f0;
+    --muted: #8b9bb4;
+    --success: #00e676;
+    --warn: #ffab00;
+    --danger: #ff3d00;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 84px; min-height: 100vh; }
+
+  #loginScreen {
+    position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center;
+    padding: 20px; z-index: 9999;
+  }
+  .login-box {
+    width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--accent);
+    border-radius: 22px; padding: 28px 20px; box-shadow: 0 20px 50px rgba(0,229,255,0.12); text-align: center;
+  }
+  .input-group { display: flex; gap: 8px; margin-bottom: 16px; }
+  input, select, textarea {
+    width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--border);
+    background: #0a0e16; color: var(--text); font-size: 14px; outline: none; transition: 0.2s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 12px rgba(0,229,255,0.2); }
+  .btn {
+    padding: 13px 16px; border-radius: 12px; border: none; font-weight: 700; font-size: 13px;
+    cursor: pointer; transition: 0.15s; color: #fff; background: linear-gradient(135deg, #00c6ff, #0072ff);
+    box-shadow: 0 4px 0 #0044a8, 0 8px 18px rgba(0,114,255,0.35); display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0044a8; }
+  .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 9px; box-shadow: 0 3px 0 rgba(0,0,0,0.45); }
+  .btn-danger { background: linear-gradient(135deg, #ff416c, #d50000); box-shadow: 0 3px 0 #7f0000; }
+  .btn-warn { background: linear-gradient(135deg, #ffab00, #ff6d00); color: #000; box-shadow: 0 3px 0 #b24c00; }
+  .btn-success { background: linear-gradient(135deg, #00e676, #00a152); color: #000; box-shadow: 0 3px 0 #005b2e; }
+  .btn-dark { background: #1e2738; border: 1px solid var(--border); box-shadow: 0 3px 0 #0d121c; }
+  .w-100 { width: 100%; }
+
+  .topbar {
+    position: sticky; top: 0; background: rgba(18,24,36,0.92); backdrop-filter: blur(12px);
+    padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border); z-index: 100;
+  }
+  .topbar h2 { font-size: 16px; letter-spacing: 0.6px; color: var(--accent); }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 14px; }
+  .tab-content { display: none; animation: fadeIn 0.2s ease; }
+  .tab-content.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media(min-width: 600px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; text-align: center;
+    box-shadow: 0 4px 0 #090d14;
+  }
+  .stat-card .val { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+  .stat-card .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px;
+    box-shadow: 0 5px 0 #090d14;
+  }
+  .card label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 6px; font-weight: 600; }
+
+  .key-item {
+    background: linear-gradient(180deg, #131b29, #0c111a); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 4px 0 #070a10;
+  }
+  .key-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .key-code { font-family: monospace; font-size: 14px; font-weight: 800; color: var(--accent); word-break: break-all; letter-spacing: 0.5px; }
+  .badge { padding: 4px 9px; border-radius: 8px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+  .b-active { background: rgba(0,230,118,0.16); color: var(--success); border: 1px solid rgba(0,230,118,0.35); }
+  .b-unused { background: rgba(0,229,255,0.14); color: var(--accent); border: 1px solid rgba(0,229,255,0.35); }
+  .b-banned { background: rgba(255,61,0,0.16); color: var(--danger); border: 1px solid rgba(255,61,0,0.35); }
+  .b-expired { background: rgba(255,171,0,0.16); color: var(--warn); border: 1px solid rgba(255,171,0,0.35); }
+
+  .key-meta {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: #080c13; padding: 8px 12px; border-radius: 10px; border: 1px solid #1b2435;
+  }
+  .dev-pill { font-size: 13px; font-weight: 700; color: #e2e8f0; display: inline-flex; align-items: center; gap: 5px; }
+  .timer-pill { font-family: monospace; font-size: 13px; font-weight: 800; color: var(--success); letter-spacing: 0.6px; }
+  .timer-unused { color: var(--accent); font-family: 'Segoe UI', sans-serif; font-size: 12px; letter-spacing: 0.4px; }
+  .timer-exp { color: var(--warn); }
+  .timer-life { color: #ffd700; }
+
+  .key-actions { display: flex; gap: 8px; }
+  .key-actions .btn { flex: 1; }
+
+  .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
+  .switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; cursor: pointer; inset: 0; background-color: #252f42; transition: .25s; border-radius: 30px;
+  }
+  .slider:before {
+    position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px;
+    background-color: white; transition: .25s; border-radius: 50%;
+  }
+  input:checked + .slider { background-color: var(--success); }
+  input:checked + .slider:before { transform: translateX(22px); }
+
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; background: rgba(16,22,34,0.96); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 6px 2px; z-index: 200;
+  }
+  .nav-btn {
+    background: none; border: none; color: var(--muted); font-size: 10px; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 5px; cursor: pointer; border-radius: 10px;
+  }
+  .nav-btn.active { color: var(--accent); background: rgba(0,229,255,0.1); }
+  .nav-btn span { font-size: 16px; }
+
+  #toast {
+    position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-16px);
+    background: linear-gradient(135deg, #10192b, #0c1422);
+    border: 1px solid var(--accent); color: #fff; padding: 11px 22px; border-radius: 30px; font-size: 13px;
+    font-weight: 700; letter-spacing: 0.4px; opacity: 0; pointer-events: none; z-index: 10000;
+    box-shadow: 0 12px 30px rgba(0,229,255,0.28); transition: 0.25s ease;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="input-group">
+      <input type="text" id="fbUrlInput" placeholder="Enter your Firebase URL">
+      <button class="btn btn-dark" onclick="pasteUrl()">Paste</button>
+    </div>
+    <button class="btn w-100" onclick="loginAdmin()">Login</button>
+  </div>
+</div>
+
+<div class="topbar">
+  <h2>ZAYN FF PANEL</h2>
+  <button class="btn btn-danger btn-sm" onclick="logoutAdmin()">Logout</button>
+</div>
+
+<div class="container">
+  <!-- DASHBOARD -->
+  <div id="tab-dashboard" class="tab-content active">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="val" id="st-total">0</div><div class="lbl">Total Keys</div></div>
+      <div class="stat-card"><div class="val" style="color:var(--accent)" id="st-unused">0</div><div class="lbl">Not Active</div></div>
+      <div class="stat-card"><div class="val" style="color:var(--success)" id="st-active">0</div><div class="lbl">Active Keys</div></div>
+      <div class="stat-card"><div class="val" style="color:var(--danger)" id="st-banned">0</div><div class="lbl">Banned Keys</div></div>
+      <div class="stat-card"><div class="val" style="color:var(--warn)" id="st-expired">0</div><div class="lbl">Expired Keys</div></div>
+      <div class="stat-card"><div class="val" style="color:#b388ff" id="st-devices">0</div><div class="lbl">Total Devices</div></div>
+    </div>
+  </div>
+
+  <!-- GENERATE KEY ONLY -->
+  <div id="tab-keys" class="tab-content">
+    <div class="card">
+      <label>Key Name / Prefix (Custom)</label>
+      <input type="text" id="genPrefix" placeholder="ZAYN FF" value="ZAYN FF">
+
+      <label>Duration Type</label>
+      <select id="genUnit" onchange="toggleDurationInput()">
+        <option value="seconds">Seconds</option>
+        <option value="minutes">Minutes</option>
+        <option value="hours">Hours</option>
+        <option value="days" selected>Days</option>
+        <option value="months">Months</option>
+        <option value="years">Years</option>
+        <option value="lifetime">Lifetime</option>
+      </select>
+
+      <div id="durationValueWrap">
+        <label id="genValueLabel">Enter Days</label>
+        <input type="number" id="genValue" value="1" min="1">
+      </div>
+
+      <label>Max Devices</label>
+      <input type="number" id="genDevices" value="1" min="1">
+
+      <button class="btn w-100" style="margin-top:16px" onclick="generateKey()">Generate Key</button>
+    </div>
+  </div>
+
+  <!-- MANAGE KEYS -->
+  <div id="tab-manage" class="tab-content">
+    <div id="keysList"></div>
+  </div>
+
+  <!-- UPDATE -->
+  <div id="tab-update" class="tab-content">
+    <div class="card">
+      <div class="switch-row">
+        <strong>Update Mode</strong>
+        <label class="switch"><input type="checkbox" id="updEnabled"><span class="slider"></span></label>
+      </div>
+      <label>Update Message</label>
+      <textarea id="updMsg" rows="3" placeholder="Update the new version"></textarea>
+      <label>Update Link</label>
+      <input type="text" id="updLink" placeholder="https://...">
+      <button class="btn w-100" style="margin-top:14px" onclick="saveUpdate()">Save Update</button>
+    </div>
+  </div>
+
+  <!-- MAINTENANCE -->
+  <div id="tab-maintenance" class="tab-content">
+    <div class="card">
+      <div class="switch-row">
+        <strong>Maintenance Mode</strong>
+        <label class="switch"><input type="checkbox" id="mntEnabled"><span class="slider"></span></label>
+      </div>
+      <label>Maintenance Message</label>
+      <textarea id="mntMsg" rows="3" placeholder="App under maintenance"></textarea>
+      <button class="btn w-100" style="margin-top:14px" onclick="saveMaintenance()">Save Maintenance</button>
+    </div>
+  </div>
+
+  <!-- APP SETTINGS (ONLY JAVA DEX) -->
+  <div id="tab-app" class="tab-content">
+    <div class="card">
+      <label>App Name</label>
+      <input type="text" id="setAppName" placeholder="ZAYN FF">
+      <label>Logo URL</label>
+      <input type="text" id="setLogoUrl" placeholder="https://.../logo.png">
+      <label>Get Key Link</label>
+      <input type="text" id="setGetKey" placeholder="https://...">
+      <label>Join Telegram Link</label>
+      <input type="text" id="setTelegram" placeholder="https://t.me/...">
+      <label>How to Get Key Link</label>
+      <input type="text" id="setHowTo" placeholder="https://...">
+      <button class="btn w-100" style="margin-top:14px" onclick="saveAppSettings()">Save App Settings</button>
+    </div>
+  </div>
+
+  <!-- VP LINK / GET KEY SETTINGS -->
+  <div id="tab-shortener" class="tab-content">
+    <div class="card">
+      <label>Get Key Name</label>
+      <input type="text" id="gkName" placeholder="ZAYN FF">
+      <label>Get Key Logo URL</label>
+      <input type="text" id="gkLogo" placeholder="https://.../logo.png">
+      <label>Get Key Prefix (e.g. ZAYN FF)</label>
+      <input type="text" id="gkPrefix" placeholder="ZAYN FF">
+      <label>Cooldown Unit (Get Key)</label>
+      <select id="gkCooldownUnit">
+        <option value="seconds">Seconds</option>
+        <option value="minutes">Minutes</option>
+        <option value="hours" selected>Hours</option>
+      </select>
+      <label>Cooldown Value</label>
+      <input type="number" id="gkCooldownVal" placeholder="12" value="12" min="1">
+      <label>Join Telegram Link</label>
+      <input type="text" id="gkTelegram" placeholder="https://t.me/...">
+      <label>How to Get Key Link</label>
+      <input type="text" id="gkHowTo" placeholder="https://...">
+      <label>VP Link API Key</label>
+      <input type="text" id="setVpApi" placeholder="Enter VP Link API Key">
+      <label>VP Link Base URL</label>
+      <input type="text" id="setVpBase" placeholder="https://vplink.in/api">
+      <button class="btn w-100" style="margin-top:14px" onclick="saveGetKeySettings()">Save VP Link Settings</button>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('dashboard', this)"><span>📊</span>Dash</button>
+  <button class="nav-btn" onclick="switchTab('keys', this)"><span>🔑</span>Keys</button>
+  <button class="nav-btn" onclick="switchTab('manage', this)"><span>📋</span>Manage</button>
+  <button class="nav-btn" onclick="switchTab('update', this)"><span>🚀</span>Update</button>
+  <button class="nav-btn" onclick="switchTab('maintenance', this)"><span>🛠️</span>Maint</button>
+  <button class="nav-btn" onclick="switchTab('app', this)"><span>⚙️</span>App</button>
+  <button class="nav-btn" onclick="switchTab('shortener', this)"><span>🔗</span>VP Link</button>
+</div>
+
+<script>
+const DEFAULT_FB = 'https://login-88af8-default-rtdb.firebaseio.com';
+let FB_URL = localStorage.getItem('zayn_fb_url') || DEFAULT_FB;
+let allKeys = {};
+
+const UNIT_MS = {
+  seconds: 1000,
+  minutes: 60 * 1000,
+  hours: 60 * 60 * 1000,
+  days: 24 * 60 * 60 * 1000,
+  months: 30 * 24 * 60 * 60 * 1000,
+  years: 365 * 24 * 60 * 60 * 1000
+};
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerText = msg;
+  t.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function toggleDurationInput() {
+  const unit = document.getElementById('genUnit').value;
+  const wrap = document.getElementById('durationValueWrap');
+  const lbl = document.getElementById('genValueLabel');
+  if (unit === 'lifetime') wrap.style.display = 'none';
+  else {
+    wrap.style.display = 'block';
+    lbl.innerText = 'Enter ' + unit.charAt(0).toUpperCase() + unit.slice(1);
+  }
+}
+
+async function pasteUrl() {
+  try {
+    const txt = await navigator.clipboard.readText();
+    document.getElementById('fbUrlInput').value = txt.trim();
+  } catch (e) { showToast('Clipboard permission denied'); }
+}
+
+function cleanUrl(u) { return u.trim().replace(/\/+$/, ''); }
+
+async function loginAdmin() {
+  const raw = document.getElementById('fbUrlInput').value;
+  if (!raw || !raw.startsWith('http')) return showToast('Invalid URL');
+  FB_URL = cleanUrl(raw);
+  try {
+    const r = await fetch(`${FB_URL}/.json`);
+    if (!r.ok) throw new Error();
+    localStorage.setItem('zayn_fb_url', FB_URL);
+    document.getElementById('loginScreen').style.display = 'none';
+    loadAllData(true);
+  } catch (e) { showToast('Firebase connection failed'); }
+}
+
+function logoutAdmin() {
+  localStorage.removeItem('zayn_fb_url');
+  FB_URL = '';
+  document.getElementById('fbUrlInput').value = '';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function normalizePrefix(raw) {
+  let p = (raw || 'ZAYN FF').trim().toUpperCase().replace(/[^A-Z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+  return p || 'ZAYN-FF';
+}
+
+function genCode(rawPrefix) {
+  const p = normalizePrefix(rawPrefix);
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const seg = () => Array.from({length: 4}, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+  return `${p}-${seg()}-${seg()}-${seg()}`;
+}
+
+function formatCountdown(ms) {
+  if (ms <= 0) return '00:00:00';
+  let totalSec = Math.floor(ms / 1000);
+  const days = Math.floor(totalSec / 86400);
+  totalSec %= 86400;
+  const hh = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+  totalSec %= 3600;
+  const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+  const ss = String(totalSec % 60).padStart(2, '0');
+  return days > 0 ? `${days}d ${hh}:${mm}:${ss}` : `${hh}:${mm}:${ss}`;
+}
+
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => showToast('✓ Key Copied')).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showToast('✓ Key Copied');
+  } catch (e) {
+    showToast('Copy failed');
+  }
+  document.body.removeChild(ta);
+}
+
+async function loadAllData(updateInputs = false) {
+  if (!FB_URL) return;
+  try {
+    const res = await fetch(`${FB_URL}/.json`);
+    const data = (await res.json()) || {};
+    allKeys = data.keys || {};
+
+    if (updateInputs) {
+      const cfg = data.config || {};
+      const upd = cfg.update || {};
+      const mnt = cfg.maintenance || {};
+      const app = cfg.app || {};
+      const gk = cfg.getkey || {};
+      const sh = cfg.shortener || {};
+
+      document.getElementById('updEnabled').checked = !!upd.enabled;
+      document.getElementById('updMsg').value = upd.message || '';
+      document.getElementById('updLink').value = upd.link || '';
+
+      document.getElementById('mntEnabled').checked = !!mnt.enabled;
+      document.getElementById('mntMsg').value = mnt.message || '';
+
+      document.getElementById('setAppName').value = app.name || '';
+      document.getElementById('setLogoUrl').value = app.logo || '';
+      document.getElementById('setGetKey').value = app.get_key_url || '';
+      document.getElementById('setTelegram').value = app.telegram_url || '';
+      document.getElementById('setHowTo').value = app.how_to_url || '';
+
+      document.getElementById('gkName').value = gk.name || '';
+      document.getElementById('gkLogo').value = gk.logo || '';
+      document.getElementById('gkPrefix').value = gk.prefix || 'ZAYN FF';
+      document.getElementById('gkCooldownUnit').value = gk.cooldown_unit || 'hours';
+      document.getElementById('gkCooldownVal').value = gk.cooldown_val || gk.cooldown_hours || 12;
+      document.getElementById('gkTelegram').value = gk.telegram_url || '';
+      document.getElementById('gkHowTo').value = gk.how_to_url || '';
+      document.getElementById('setVpApi').value = sh.api_key || '';
+      document.getElementById('setVpBase').value = sh.base_url || 'https://vplink.in/api';
+    }
+
+    renderKeysAndStats();
+  } catch (e) { console.error(e); }
+}
+
+function renderKeysAndStats() {
+  const now = Date.now();
+  let total = 0, unused = 0, active = 0, banned = 0, expired = 0, devices = 0;
+  let html = '';
+
+  const entries = Object.entries(allKeys).reverse();
+  for (const [key, v] of entries) {
+    if (!v) continue;
+    total++;
+    const devCount = v.devices ? Object.keys(v.devices).length : 0;
+    devices += devCount;
+
+    let status = 'NOT ACTIVE', bClass = 'b-unused';
+    let timerHtml = `<span class="timer-pill timer-unused">NOT ACTIVE</span>`;
+
+    if (v.banned) {
+      status = 'BANNED'; bClass = 'b-banned'; banned++;
+      timerHtml = `<span class="timer-pill" style="color:var(--danger)">BANNED</span>`;
+    } else if (!v.lifetime && v.expires_at && v.expires_at > 0 && now > v.expires_at) {
+      status = 'EXPIRED'; bClass = 'b-expired'; expired++;
+      timerHtml = `<span class="timer-pill timer-exp">00:00:00</span>`;
+    } else if (v.activated) {
+      status = 'ACTIVE'; bClass = 'b-active'; active++;
+      if (v.lifetime) {
+        timerHtml = `<span class="timer-pill timer-life">∞ LIFETIME</span>`;
+      } else {
+        timerHtml = `<span class="timer-pill" data-exp="${v.expires_at || 0}">${formatCountdown((v.expires_at || 0) - now)}</span>`;
+      }
+    } else {
+      unused++;
+    }
+
+    html += `
+      <div class="key-item">
+        <div class="key-top">
+          <span class="key-code" onclick="copyText('${key}')">${key}</span>
+          <span class="badge ${bClass}">${status}</span>
+        </div>
+        <div class="key-meta">
+          <span class="dev-pill">📱 ${devCount}/${v.max_devices || 1}</span>
+          ${timerHtml}
+        </div>
+        <div class="key-actions">
+          <button class="btn btn-dark btn-sm" onclick="copyText('${key}')">Copy</button>
+          <button class="btn ${v.banned ? 'btn-success' : 'btn-warn'} btn-sm" onclick="toggleBan('${key}', ${!v.banned})">${v.banned ? 'Unban' : 'Ban'}</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteKey('${key}')">Delete</button>
+        </div>
+      </div>`;
+  }
+
+  document.getElementById('st-total').innerText = total;
+  document.getElementById('st-unused').innerText = unused;
+  document.getElementById('st-active').innerText = active;
+  document.getElementById('st-banned').innerText = banned;
+  document.getElementById('st-expired').innerText = expired;
+  document.getElementById('st-devices').innerText = devices;
+  document.getElementById('keysList').innerHTML = html || '<div class="card" style="text-align:center;color:var(--muted)">No keys found</div>';
+}
+
+setInterval(() => {
+  const now = Date.now();
+  document.querySelectorAll('[data-exp]').forEach(el => {
+    const exp = parseInt(el.getAttribute('data-exp') || '0', 10);
+    if (exp > 0) el.innerText = formatCountdown(exp - now);
+  });
+}, 1000);
+
+async function generateKey() {
+  const prefix = document.getElementById('genPrefix').value;
+  const unit = document.getElementById('genUnit').value;
+  const maxDev = Math.max(1, parseInt(document.getElementById('genDevices').value) || 1);
+  const k = genCode(prefix);
+
+  let payload = {
+    max_devices: maxDev,
+    activated: false,
+    expires_at: 0,
+    banned: false,
+    created_at: Date.now()
+  };
+
+  if (unit === 'lifetime') {
+    payload.lifetime = true;
+    payload.duration_ms = 0;
+  } else {
+    const val = Math.max(1, parseInt(document.getElementById('genValue').value) || 1);
+    payload.lifetime = false;
+    payload.duration_ms = val * UNIT_MS[unit];
+  }
+
+  await fetch(`${FB_URL}/keys/${k}.json`, { method: 'PUT', body: JSON.stringify(payload) });
+  showToast('✓ Key Generated');
+  loadAllData(false);
+}
+
+async function toggleBan(key, state) {
+  const ok = confirm(state ? `Are you sure you want to BAN this key?\n${key}` : `Unban this key?\n${key}`);
+  if (!ok) return;
+  await fetch(`${FB_URL}/keys/${encodeURIComponent(key)}.json`, {
+    method: 'PATCH', body: JSON.stringify({ banned: state })
+  });
+  showToast(state ? '✓ Key Banned' : '✓ Key Unbanned');
+  loadAllData(false);
+}
+
+async function deleteKey(key) {
+  const ok = confirm(`Are you sure you want to DELETE this key?\n${key}`);
+  if (!ok) return;
+  await fetch(`${FB_URL}/keys/${encodeURIComponent(key)}.json`, { method: 'DELETE' });
+  showToast('✓ Key Deleted');
+  loadAllData(false);
+}
+
+async function saveUpdate() {
+  const body = {
+    enabled: document.getElementById('updEnabled').checked,
+    message: document.getElementById('updMsg').value.trim(),
+    link: document.getElementById('updLink').value.trim(),
+    updated_at: Date.now()
+  };
+  await fetch(`${FB_URL}/config/update.json`, { method: 'PUT', body: JSON.stringify(body) });
+  showToast('✓ Update Saved');
+}
+
+async function saveMaintenance() {
+  const body = {
+    enabled: document.getElementById('mntEnabled').checked,
+    message: document.getElementById('mntMsg').value.trim(),
+    updated_at: Date.now()
+  };
+  await fetch(`${FB_URL}/config/maintenance.json`, { method: 'PUT', body: JSON.stringify(body) });
+  showToast('✓ Maintenance Saved');
+}
+
+async function saveAppSettings() {
+  const body = {
+    name: document.getElementById('setAppName').value.trim(),
+    logo: document.getElementById('setLogoUrl').value.trim(),
+    get_key_url: document.getElementById('setGetKey').value.trim(),
+    telegram_url: document.getElementById('setTelegram').value.trim(),
+    how_to_url: document.getElementById('setHowTo').value.trim()
+  };
+  await fetch(`${FB_URL}/config/app.json`, { method: 'PUT', body: JSON.stringify(body) });
+  showToast('✓ App Settings Saved');
+}
+
+async function saveGetKeySettings() {
+  const unit = document.getElementById('gkCooldownUnit').value;
+  const val = Math.max(1, parseInt(document.getElementById('gkCooldownVal').value) || 1);
+  const mult = unit === 'seconds' ? 1000 : (unit === 'minutes' ? 60000 : 3600000);
+  const gkBody = {
+    name: document.getElementById('gkName').value.trim(),
+    logo: document.getElementById('gkLogo').value.trim(),
+    prefix: document.getElementById('gkPrefix').value.trim() || 'ZAYN FF',
+    cooldown_unit: unit,
+    cooldown_val: val,
+    cooldown_ms: val * mult,
+    telegram_url: document.getElementById('gkTelegram').value.trim(),
+    how_to_url: document.getElementById('gkHowTo').value.trim()
+  };
+  const shBody = {
+    api_key: document.getElementById('setVpApi').value.trim(),
+    base_url: document.getElementById('setVpBase').value.trim() || 'https://vplink.in/api'
+  };
+  await fetch(`${FB_URL}/config/getkey.json`, { method: 'PUT', body: JSON.stringify(gkBody) });
+  await fetch(`${FB_URL}/config/shortener.json`, { method: 'PUT', body: JSON.stringify(shBody) });
+  showToast('✓ VP Link Settings Saved');
+}
+
+toggleDurationInput();
+if (FB_URL) {
+  document.getElementById('fbUrlInput').value = FB_URL;
+  document.getElementById('loginScreen').style.display = 'none';
+  loadAllData(true);
+  setInterval(() => loadAllData(false), 3000);
+}
+</script>
+</body>
+</html>
