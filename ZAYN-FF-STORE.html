@@ -682,11 +682,13 @@
     const DEFAULT_MAINT_MSG = "This website is currently under maintenance. Please visit again later.";
     const MIN_SHORTENER_SECONDS = 90;
     const MIN_WAIT_MS = MIN_SHORTENER_SECONDS * 1000;
-    const TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour expiry so slow shortener visits never expire wrongly
+    const TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour expiry
     const BYPASS_COOLDOWN_MS = 60 * 1000;
 
     const BYPASS_ERROR_MSG = "FUCK YOU 🖕\nBYPASS DETECTED";
     const INVALID_TOKEN_MSG = "Invalid or expired callback token.";
+
+    const ACTIVE_SESSION_KEY = "zayn_vp_active";
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
@@ -774,8 +776,21 @@
       return until - Date.now();
     }
 
-    // Parse URL callback safely (supports both ?vp=pid~token and ?pid=...&token=...)
+    // Parse callback from Hash (#vp_pid_token) OR Query (?vp=pid~token or ?pid=...&token=...)
     function parseCallbackParams() {
+      const hash = (window.location.hash || "").replace(/^#/, "").trim();
+      if (hash.startsWith("vp_")) {
+        const body = hash.slice(3);
+        const sepIdx = body.lastIndexOf("_");
+        if (sepIdx > 0) {
+          return {
+            pid: decodeURIComponent(body.slice(0, sepIdx)).trim(),
+            token: decodeURIComponent(body.slice(sepIdx + 1)).trim(),
+            hasCallback: true
+          };
+        }
+      }
+
       const params = new URLSearchParams(window.location.search);
       const vp = (params.get("vp") || "").trim();
       if (vp && vp.includes("~")) {
@@ -786,6 +801,7 @@
           hasCallback: true
         };
       }
+
       const pid = (params.get("pid") || "").trim();
       const token = (params.get("token") || "").trim();
       return {
@@ -795,7 +811,7 @@
       };
     }
 
-    // Capture callback IMMEDIATELY before any async Firebase call
+    // Capture callback immediately before any async call
     const initialCallback = parseCallbackParams();
 
     // Connection state & presence
@@ -1064,22 +1080,25 @@
         return;
       }
 
-      // Save pending attempt before redirect
+      // Save pending session + bind productId, downloadUrl, token & exact timestamp
       els.modalActionBtn.disabled = true;
       const token = generateToken();
       const sessionData = {
         productId,
+        downloadUrl: dlUrl,
         token,
         startedAt: Date.now(),
         expiresAt: Date.now() + TOKEN_TTL_MS,
         used: false
       };
 
-      localStorage.setItem(pendingKey(productId), JSON.stringify(sessionData));
+      const serialized = JSON.stringify(sessionData);
+      localStorage.setItem(pendingKey(productId), serialized);
+      localStorage.setItem(ACTIVE_SESSION_KEY, serialized);
 
-      // Single compact ?vp= parameter prevents shorteners from stripping second '&' param
+      // Use URL Hash (#vp_pid_token) so shorteners/proxies never strip query parameters
       const baseUrl = `${window.location.origin}${window.location.pathname}`;
-      const callbackUrl = `${baseUrl}?vp=${encodeURIComponent(productId)}~${encodeURIComponent(token)}`;
+      const callbackUrl = `${baseUrl}#vp_${encodeURIComponent(productId)}_${encodeURIComponent(token)}`;
       const apiUrl = `https://vplink.in/api?api=${encodeURIComponent(state.shortener.apiKey)}&url=${encodeURIComponent(callbackUrl)}`;
 
       try {
@@ -1093,9 +1112,38 @@
         }
       } catch (err) {
         localStorage.removeItem(pendingKey(productId));
+        localStorage.removeItem(ACTIVE_SESSION_KEY);
         els.modalActionBtn.disabled = false;
         els.modalError.textContent = err.message || "Shortener error.";
         els.modalError.classList.add("show");
+      }
+    }
+
+    function readPendingSession(pid) {
+      const byPid = localStorage.getItem(pendingKey(pid));
+      if (byPid) return byPid;
+      const active = localStorage.getItem(ACTIVE_SESSION_KEY);
+      if (active) {
+        try {
+          const parsed = JSON.parse(active);
+          if (parsed && parsed.productId === pid) return active;
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    function clearPendingSession(pid) {
+      localStorage.removeItem(pendingKey(pid));
+      const active = localStorage.getItem(ACTIVE_SESSION_KEY);
+      if (active) {
+        try {
+          const parsed = JSON.parse(active);
+          if (parsed && parsed.productId === pid) {
+            localStorage.removeItem(ACTIVE_SESSION_KEY);
+          }
+        } catch (_) {
+          localStorage.removeItem(ACTIVE_SESSION_KEY);
+        }
       }
     }
 
@@ -1106,7 +1154,7 @@
 
       const { pid, token } = initialCallback;
 
-      // Clean URL only after initial callback has been read into memory
+      // Clean URL & hash after capturing into memory
       window.history.replaceState({}, document.title, window.location.pathname);
 
       if (!pid || !token) {
@@ -1114,9 +1162,7 @@
         return;
       }
 
-      const key = pendingKey(pid);
-      const raw = localStorage.getItem(key);
-
+      const raw = readPendingSession(pid);
       if (!raw) {
         openDownloadModal(pid, INVALID_TOKEN_MSG);
         return;
@@ -1126,12 +1172,12 @@
       try {
         parsed = JSON.parse(raw);
       } catch (_) {
-        localStorage.removeItem(key);
+        clearPendingSession(pid);
         openDownloadModal(pid, INVALID_TOKEN_MSG);
         return;
       }
 
-      // Token identity / replay validation
+      // Strictly verify productId, token, and unused status
       if (
         !parsed ||
         parsed.used === true ||
@@ -1145,16 +1191,16 @@
 
       // Expiry check
       if (Date.now() > Number(parsed.expiresAt || 0)) {
-        localStorage.removeItem(key);
+        clearPendingSession(pid);
         openDownloadModal(pid, INVALID_TOKEN_MSG);
         return;
       }
 
-      // Consume token now (single-use guaranteed)
+      // Consume pending session (prevents replay / reuse)
       parsed.used = true;
-      localStorage.removeItem(key);
+      clearPendingSession(pid);
 
-      // Elapsed time check (Bypass Detection)
+      // Elapsed time check from original Download click
       const elapsedMs = Date.now() - parsed.startedAt;
       if (elapsedMs < MIN_WAIT_MS) {
         localStorage.setItem(cooldownKey(pid), String(Date.now() + BYPASS_COOLDOWN_MS));
@@ -1162,16 +1208,16 @@
         return;
       }
 
-      // Valid completion >= 90s -> open original product URL immediately
+      // Valid completion >= 90s -> open original product download URL automatically
       const p = state.products[pid];
-      const dlUrl = p ? safeUrl(p.downloadUrl, "") : "";
-      if (!dlUrl) {
+      const finalUrl = safeUrl((p && p.downloadUrl) || parsed.downloadUrl, "");
+      if (!finalUrl) {
         openDownloadModal(pid, "Invalid download URL.");
         return;
       }
 
       recordDownloadClick(pid);
-      window.location.href = dlUrl;
+      window.location.href = finalUrl;
     }
   </script>
 </body>
