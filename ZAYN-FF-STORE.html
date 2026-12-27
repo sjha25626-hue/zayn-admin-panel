@@ -685,7 +685,7 @@
     const TOKEN_TTL_MS = 60 * 60 * 1000;
 
     const BYPASS_ERROR_MSG = "FUCK YOU 🖕\nBYPASS DETECTED";
-    const INVALID_TOKEN_MSG = "Invalid or expired callback token.";
+    const LINK_EXPIRED_MSG = "LINK EXPIRED";
     const ACTIVE_SESSION_KEY = "zayn_vp_active";
 
     const app = initializeApp(firebaseConfig);
@@ -726,6 +726,8 @@
     let hasConnectedOnce = false;
     let presenceSessionRef = null;
     let listenersInitialized = false;
+    let isRedirectingToShortener = false;
+    let currentModalProductId = null;
 
     function showToast(msg) {
       els.toast.textContent = msg;
@@ -765,6 +767,27 @@
       return `zayn_vp_pending_${productId}`;
     }
 
+    // Re-enable Download button & clear incomplete redirect state when user presses Back (bfcache)
+    window.addEventListener("pageshow", () => {
+      if (isRedirectingToShortener) {
+        isRedirectingToShortener = false;
+        if (currentModalProductId) {
+          clearPendingSession(currentModalProductId);
+        }
+        if (els.modal.classList.contains("open")) {
+          els.modalActionBtn.style.display = "inline-block";
+          els.modalActionBtn.disabled = false;
+          els.modalActionBtn.textContent = "Download";
+          if (currentModalProductId) {
+            els.modalActionBtn.onclick = () => handleDownloadClick(currentModalProductId);
+          }
+        }
+      } else if (els.modal.classList.contains("open") && els.modalActionBtn.style.display !== "none") {
+        els.modalActionBtn.disabled = false;
+        els.modalActionBtn.textContent = "Download";
+      }
+    });
+
     // Parse callback from Hash (#vp_pid_token) OR Query (?vp=pid~token or ?pid=...&token=...)
     function parseCallbackParams() {
       const hash = (window.location.hash || "").replace(/^#/, "").trim();
@@ -800,10 +823,8 @@
       };
     }
 
-    // Capture callback immediately before any async call
     const initialCallback = parseCallbackParams();
 
-    // Separate browser network offline/online status
     window.addEventListener("offline", () => {
       clearTimeout(disconnectBannerTimer);
       showBanner("No internet connection.");
@@ -817,7 +838,6 @@
       if (listenersInitialized) return;
       listenersInitialized = true;
 
-      // Debounced Firebase connection state (prevents false "Connection lost" on initial load)
       onValue(ref(db, ".info/connected"), (snap) => {
         if (snap.val() === true) {
           hasConnectedOnce = true;
@@ -845,7 +865,6 @@
           .catch(() => {});
       }
 
-      // Branding
       onValue(ref(db, "settings/branding"), (snap) => {
         const val = snap.val() || {};
         state.branding = {
@@ -861,7 +880,6 @@
         els.maintStoreName.textContent = state.branding.storeName;
       });
 
-      // Global Maintenance
       onValue(ref(db, "settings/maintenance"), (snap) => {
         const val = snap.val() || {};
         state.maintenance = {
@@ -880,7 +898,6 @@
         if (state.loaded) renderProducts();
       });
 
-      // Shortener API key
       onValue(ref(db, "settings/shortener"), (snap) => {
         const val = snap.val() || {};
         state.shortener = {
@@ -888,7 +905,6 @@
         };
       });
 
-      // Products
       onValue(
         ref(db, "products"),
         (snap) => {
@@ -1012,6 +1028,8 @@
     }
 
     function closeModal() {
+      isRedirectingToShortener = false;
+      currentModalProductId = null;
       els.modal.classList.remove("open");
       resetModalUI();
     }
@@ -1041,6 +1059,8 @@
       }
 
       resetModalUI();
+      currentModalProductId = productId;
+      isRedirectingToShortener = false;
 
       const metaParts = [];
       if (p.version) metaParts.push(`v${p.version}`);
@@ -1096,8 +1116,9 @@
         return;
       }
 
-      // Start fresh pending attempt with new token and timestamp
+      // Fresh attempt with new unique token & timestamp
       els.modalActionBtn.disabled = true;
+      isRedirectingToShortener = true;
       const token = generateToken();
       const sessionData = {
         productId,
@@ -1126,6 +1147,7 @@
           throw new Error((data && data.message) || "Shortener error.");
         }
       } catch (err) {
+        isRedirectingToShortener = false;
         clearPendingSession(productId);
         els.modalActionBtn.disabled = false;
         els.modalError.textContent = err.message || "Shortener error.";
@@ -1172,13 +1194,13 @@
       window.history.replaceState({}, document.title, window.location.pathname);
 
       if (!pid || !token) {
-        showToast(INVALID_TOKEN_MSG);
+        showToast(LINK_EXPIRED_MSG);
         return;
       }
 
       const raw = readPendingSession(pid);
       if (!raw) {
-        openDownloadModal(pid, INVALID_TOKEN_MSG, false);
+        openDownloadModal(pid, LINK_EXPIRED_MSG, true);
         return;
       }
 
@@ -1187,10 +1209,11 @@
         parsed = JSON.parse(raw);
       } catch (_) {
         clearPendingSession(pid);
-        openDownloadModal(pid, INVALID_TOKEN_MSG, false);
+        openDownloadModal(pid, LINK_EXPIRED_MSG, true);
         return;
       }
 
+      // Strictly verify productId, token, and unused status
       if (
         !parsed ||
         parsed.used === true ||
@@ -1198,13 +1221,13 @@
         parsed.token !== token ||
         typeof parsed.startedAt !== "number"
       ) {
-        openDownloadModal(pid, INVALID_TOKEN_MSG, false);
+        openDownloadModal(pid, LINK_EXPIRED_MSG, true);
         return;
       }
 
       if (Date.now() > Number(parsed.expiresAt || 0)) {
         clearPendingSession(pid);
-        openDownloadModal(pid, INVALID_TOKEN_MSG, false);
+        openDownloadModal(pid, LINK_EXPIRED_MSG, true);
         return;
       }
 
@@ -1212,7 +1235,7 @@
       parsed.used = true;
       clearPendingSession(pid);
 
-      // Bypass Detection (< 90s): hide Download button, show only Close + Bypass Error
+      // Bypass Detection (< 90s)
       const elapsedMs = Date.now() - parsed.startedAt;
       if (elapsedMs < MIN_WAIT_MS) {
         openDownloadModal(pid, BYPASS_ERROR_MSG, true);
