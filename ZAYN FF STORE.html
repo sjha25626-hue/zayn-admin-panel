@@ -1,943 +1,1086 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Apps</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ZAYN FF APP STORE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg-dark: #050507;
+      --bg-card: rgba(16, 16, 22, 0.8);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 46, 76, 0.45);
+      --red: #ff2e4c;
+      --red-glow: rgba(255, 46, 76, 0.32);
+      --gold: #f5c542;
+      --gold-glow: rgba(245, 197, 66, 0.25);
+      --text: #f5f5f7;
+      --muted: #9a9aa6;
+      --radius: 16px;
+    }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: #0f172a;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
       min-height: 100vh;
-      background: linear-gradient(155deg, #f8fafc 0%, #eef2f7 45%, #e2e8f0 100%);
-      position: relative;
       overflow-x: hidden;
-    }
-
-    /* Live 3D Animated Background Layer */
-    .bg-3d {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      overflow: hidden;
-      pointer-events: none;
-    }
-
-    /* Moving 3D Perspective Grid Floor */
-    .bg-grid {
-      position: absolute;
-      left: -50%;
-      right: -50%;
-      bottom: -35%;
-      height: 130%;
+      background-color: var(--bg-dark);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-image:
-        linear-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(15, 23, 42, 0.06) 1px, transparent 1px);
-      background-size: 40px 40px;
-      transform: perspective(500px) rotateX(62deg);
-      transform-origin: center bottom;
-      animation: gridMove 14s linear infinite;
-      mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent 85%);
-      -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent 85%);
+        radial-gradient(circle at 12% 10%, rgba(255, 46, 76, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 85%, rgba(245, 197, 66, 0.10), transparent 36%);
+      background-attachment: fixed;
     }
 
-    @keyframes gridMove {
-      0% { background-position: 0 0; }
-      100% { background-position: 0 40px; }
+    body.maintenance-active {
+      overflow: hidden;
     }
 
-    /* Soft Floating 3D Ambient Orbs */
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(45px);
-      opacity: 0.45;
-      will-change: transform;
-    }
-    .orb-1 {
-      width: 260px;
-      height: 260px;
-      background: radial-gradient(circle, #38bdf8, #818cf8);
-      top: -60px;
-      left: -70px;
-      animation: float1 16s ease-in-out infinite alternate;
-    }
-    .orb-2 {
-      width: 240px;
-      height: 240px;
-      background: radial-gradient(circle, #a78bfa, #38bdf8);
-      bottom: 8%;
-      right: -80px;
-      animation: float2 18s ease-in-out infinite alternate;
-    }
-    .orb-3 {
-      width: 170px;
-      height: 170px;
-      background: radial-gradient(circle, #67e8f9, #93c5fd);
-      top: 42%;
-      left: 18%;
-      opacity: 0.3;
-      animation: float3 14s ease-in-out infinite alternate;
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
     }
 
-    @keyframes float1 {
-      0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(55px, 45px, 0) scale(1.12); }
-    }
-    @keyframes float2 {
-      0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(-50px, -60px, 0) scale(1.08); }
-    }
-    @keyframes float3 {
-      0% { transform: translate3d(0, 0, 0) scale(0.95); }
-      100% { transform: translate3d(35px, -40px, 0) scale(1.1); }
-    }
-
-    /* Scroll Progress Bar */
-    .scroll-progress {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 3px;
-      width: 0%;
-      z-index: 200;
-      background: linear-gradient(90deg, #0ea5e9, #6366f1, #a855f7);
-      box-shadow: 0 0 8px rgba(99, 102, 241, 0.5);
-    }
-
-    /* Top Header */
-    .header {
+    /* Header */
+    header {
       position: sticky;
       top: 0;
-      z-index: 100;
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.7);
-      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.07);
-      padding: 12px 14px;
+      z-index: 40;
+      background: rgba(5, 5, 7, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 16px;
     }
+
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       min-width: 0;
     }
-    .brand img {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
       object-fit: cover;
-      background-color: #f0f0f0;
+      border: 1px solid rgba(245, 197, 66, 0.45);
+      box-shadow: 0 0 18px var(--red-glow);
+      background: #121218;
       flex-shrink: 0;
-      border: 2px solid #ffffff;
-      box-shadow: 0 5px 12px rgba(15, 23, 42, 0.16);
     }
 
-    /* Premium Animated Gradient Shimmer Site Name */
     .brand-name {
-      font-size: 17px;
-      font-weight: 900;
+      font-size: 1.08rem;
+      font-weight: 800;
       letter-spacing: 0.4px;
+      background: linear-gradient(90deg, #ffffff 0%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      background: linear-gradient(90deg, #0f172a 0%, #0284c7 35%, #6366f1 65%, #0f172a 100%);
-      background-size: 220% auto;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: nameShimmer 4.5s linear infinite;
-      filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.08));
-    }
-    @keyframes nameShimmer {
-      0% { background-position: 0% center; }
-      100% { background-position: 220% center; }
     }
 
-    /* Join Telegram 3D Button */
-    .tg-btn {
+    .telegram-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255, 46, 76, 0.2), rgba(245, 197, 66, 0.16));
+      border: 1px solid rgba(245, 197, 66, 0.4);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .telegram-btn:hover, .telegram-btn:active {
+      transform: translateY(-1px);
+      border-color: var(--gold);
+      box-shadow: 0 0 18px var(--gold-glow);
+    }
+
+    /* Status Banner */
+    .status-banner {
+      display: none;
+      margin: 14px 0 0;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+    }
+
+    .status-banner.show {
+      display: block;
+    }
+
+    /* Search Bar */
+    .search-wrap {
+      margin: 20px 0;
       position: relative;
-      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon-btn {
+      position: absolute;
+      left: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 8px 13px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
       border-radius: 10px;
-      white-space: nowrap;
-      flex-shrink: 0;
-      box-shadow: 0 4px 0 #0369a1, 0 8px 16px rgba(2, 132, 199, 0.28);
-      transition: transform 0.14s cubic-bezier(.34,1.56,.64,1), box-shadow 0.14s ease;
-    }
-    .tg-btn.is-pressed, .tg-btn:active {
-      transform: translateY(4px) scale(0.96);
-      box-shadow: 0 0px 0 #0369a1, 0 2px 6px rgba(2, 132, 199, 0.25);
-    }
-    .tg-btn.hidden { display: none; }
-
-    /* Container */
-    .container {
-      max-width: 580px;
-      margin: 0 auto;
-      padding: 14px 14px 50px;
+      transition: color 0.18s ease, background 0.18s ease;
     }
 
-    /* Future Ad Slot (Empty = invisible, zero errors) */
-    .ad-slot {
+    .search-icon-btn:hover, .search-icon-btn:active {
+      color: var(--gold);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .search-input {
       width: 100%;
-      margin: 8px 0;
-      text-align: center;
-      overflow: hidden;
+      padding: 14px 16px 14px 48px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      backdrop-filter: blur(12px);
     }
-    .ad-slot:empty { display: none; }
 
-    /* Home Grid */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-      perspective: 1100px;
+    .search-input:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(255, 46, 76, 0.18);
     }
-    .app-box {
-      position: relative;
-      overflow: hidden;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.95);
-      border-radius: 18px;
-      padding: 18px 10px 15px;
+
+    /* Grid */
+    .products-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding-bottom: 40px;
+    }
+
+    @media (min-width: 600px) {
+      .products-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 960px) {
+      .products-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+    }
+
+    /* Product Card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      cursor: pointer;
-      user-select: none;
-      opacity: 1;
-      transform: perspective(1000px) rotateX(0deg) scale(1);
-      transform-origin: center center;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      box-shadow:
-        0 6px 0 #d5dde9,
-        0 14px 26px rgba(15, 23, 42, 0.09);
-      will-change: transform, opacity;
-      transition: box-shadow 0.16s ease;
+      gap: 16px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      position: relative;
+      overflow: hidden;
     }
 
-    .app-box.is-pressed {
-      box-shadow:
-        0 1px 0 #d5dde9,
-        0 4px 10px rgba(15, 23, 42, 0.12);
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--red), var(--gold), transparent);
+      opacity: 0;
+      transition: opacity 0.25s ease;
     }
-    .app-logo {
-      width: 74px;
-      height: 74px;
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-hover);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 46, 76, 0.14);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card-img {
+      width: 64px;
+      height: 64px;
       border-radius: 14px;
       object-fit: cover;
-      background-color: #e9ecef;
-      margin-bottom: 10px;
-      display: block;
-      box-shadow: 0 7px 15px rgba(15, 23, 42, 0.16);
-      transition: transform 0.14s ease;
+      background: #14141b;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
     }
-    .app-box.is-pressed .app-logo {
-      transform: scale(0.92);
+
+    .card-info {
+      min-width: 0;
+      flex: 1;
     }
-    .app-name {
-      font-size: 14px;
+
+    .card-title {
+      font-size: 1.05rem;
       font-weight: 700;
-      color: #0f172a;
-      text-align: center;
-      word-break: break-word;
-      line-height: 1.3;
+      color: var(--text);
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .maint-tag {
-      margin-top: 7px;
-      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .badge.gold {
+      color: var(--gold);
+      border-color: rgba(245, 197, 66, 0.3);
+      background: rgba(245, 197, 66, 0.08);
+    }
+
+    .badge.maint {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .btn-download {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.94rem;
+      font-weight: 700;
       color: #ffffff;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      letter-spacing: 0.4px;
-      box-shadow: 0 2px 0 #991b1b;
+      background: linear-gradient(135deg, var(--red) 0%, #c81d38 100%);
+      box-shadow: 0 4px 18px var(--red-glow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
-    .status-msg {
+
+    .btn-download:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(255, 46, 76, 0.5);
+    }
+
+    .btn-download:disabled {
+      background: #27272f;
+      color: #7c7c89;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Loader & Empty State */
+    .state-box {
       grid-column: 1 / -1;
       text-align: center;
-      color: #64748b;
-      padding: 40px 10px;
-      font-size: 14px;
-      font-weight: 600;
+      padding: 56px 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
     }
 
-    /* App Detail Page View */
-    .detail-page {
-      display: none;
-      max-width: 580px;
-      margin: 0 auto;
-      padding: 20px 16px 50px;
-      text-align: center;
+    .state-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
     }
-    .detail-page.active {
-      display: block;
-      animation: pageIn 0.28s cubic-bezier(.22,1,.36,1);
-    }
-    @keyframes pageIn {
-      0% { opacity: 0; transform: translateY(16px) scale(0.97); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .detail-card {
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.95);
-      border-radius: 22px;
-      padding: 26px 18px 24px;
-      box-shadow:
-        0 8px 0 #d5dde9,
-        0 20px 38px rgba(15, 23, 42, 0.12);
-    }
-    .detail-logo {
-      width: 98px;
-      height: 98px;
-      border-radius: 16px;
-      object-fit: cover;
-      background-color: #e9ecef;
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-top-color: var(--red);
+      border-right-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
       margin: 0 auto 14px;
-      display: block;
-      border: 2px solid #ffffff;
-      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.18);
-    }
-    .detail-name {
-      font-size: 22px;
-      font-weight: 800;
-      color: #0f172a;
-      margin-bottom: 18px;
-      word-break: break-word;
-    }
-    .func-box {
-      text-align: left;
-      background-color: rgba(241, 245, 249, 0.9);
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 22px;
-      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.05);
-    }
-    .func-title {
-      font-size: 12px;
-      font-weight: 800;
-      color: #475569;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 8px;
-    }
-    .func-text {
-      font-size: 14px;
-      color: #1e293b;
-      line-height: 1.55;
-      white-space: pre-wrap;
-      word-break: break-word;
     }
 
-    /* 3D Button Stack */
-    .btn-stack {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 15px;
-    }
-    .btn-dl {
-      position: relative;
-      overflow: hidden;
-      width: 100%;
-      max-width: 340px;
-      padding: 15px 20px;
-      border: none;
-      border-radius: 14px;
-      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-      color: #ffffff;
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      cursor: pointer;
-      box-shadow:
-        0 6px 0 #020617,
-        0 14px 24px rgba(15, 23, 42, 0.28);
-      transition: transform 0.14s cubic-bezier(.34,1.56,.64,1), box-shadow 0.14s ease;
-    }
-    .btn-dl.is-pressed, .btn-dl:active {
-      transform: translateY(6px) scale(0.97);
-      box-shadow:
-        0 0px 0 #020617,
-        0 3px 8px rgba(15, 23, 42, 0.22);
-    }
-    .btn-dl:disabled {
-      background: linear-gradient(180deg, #64748b 0%, #475569 100%);
-      box-shadow: 0 3px 0 #334155;
-      cursor: not-allowed;
-      transform: translateY(2px);
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
 
-    .btn-key {
-      position: relative;
-      overflow: hidden;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      max-width: 340px;
-      padding: 14px 20px;
-      border: 1px solid #cbd5e1;
-      border-radius: 14px;
-      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
-      color: #0f172a;
-      text-decoration: none;
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-      cursor: pointer;
-      box-shadow:
-        0 6px 0 #94a3b8,
-        0 12px 20px rgba(15, 23, 42, 0.14);
-      transition: transform 0.14s cubic-bezier(.34,1.56,.64,1), box-shadow 0.14s ease;
-    }
-    .btn-key.is-pressed, .btn-key:active {
-      transform: translateY(6px) scale(0.97);
-      box-shadow:
-        0 0px 0 #94a3b8,
-        0 2px 6px rgba(15, 23, 42, 0.12);
-    }
-
-    /* Maintenance Popup */
-    .maint-overlay {
+    /* Global Maintenance Overlay */
+    .maintenance-overlay {
       position: fixed;
       inset: 0;
-      background-color: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(5px);
+      z-index: 500;
+      background: rgba(5, 5, 7, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 1000;
-    }
-    .maint-overlay.show { display: flex; }
-    .maint-dialog {
-      width: 100%;
-      max-width: 300px;
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      border-radius: 18px;
-      padding: 22px 18px 18px;
-      text-align: center;
-      box-shadow: 0 8px 0 #cbd5e1, 0 22px 38px rgba(15, 23, 42, 0.28);
-      animation: pageIn 0.22s ease;
-    }
-    .maint-dialog h3 {
-      font-size: 17px;
-      color: #dc2626;
-      margin-bottom: 8px;
-      font-weight: 800;
-    }
-    .maint-dialog p {
-      font-size: 14px;
-      color: #334155;
-      margin-bottom: 18px;
-      line-height: 1.45;
-    }
-    .btn-ok {
-      width: 100%;
-      padding: 11px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 4px 0 #020617;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-    .btn-ok.is-pressed, .btn-ok:active {
-      transform: translateY(4px);
-      box-shadow: 0 0px 0 #020617;
     }
 
-    .hidden { display: none !important; }
+    .maintenance-overlay.open {
+      display: flex;
+    }
+
+    .maintenance-card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(16, 16, 22, 0.92);
+      border: 1px solid rgba(245, 197, 66, 0.35);
+      border-radius: 22px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), 0 0 38px rgba(255, 46, 76, 0.18);
+    }
+
+    .maintenance-card img {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      object-fit: cover;
+      border: 1px solid rgba(245, 197, 66, 0.5);
+      box-shadow: 0 0 22px var(--red-glow);
+      margin-bottom: 16px;
+    }
+
+    .maintenance-card h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #fff, var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+
+    .maintenance-card p {
+      font-size: 0.94rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* Download Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: #101016;
+      border: 1px solid rgba(245, 197, 66, 0.28);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), 0 0 36px rgba(255, 46, 76, 0.18);
+      animation: modalIn 0.2s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .modal-img {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #191922;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .modal-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .modal-error {
+      display: none;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .modal-error.show {
+      display: block;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-gold {
+      flex: 1.5;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold) 0%, #d49c1e 100%);
+      color: #111116;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 16px var(--gold-glow);
+    }
+
+    .btn-gold:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #181822;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 600;
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
-
-  <!-- Top Scroll Progress Bar -->
-  <div id="scrollProgress" class="scroll-progress"></div>
-
-  <!-- Animated 3D Background -->
-  <div class="bg-3d">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-    <div class="bg-grid"></div>
-  </div>
-
-  <!-- Top Header -->
-  <header class="header">
-    <div class="brand">
-      <img id="siteLogo" src="" alt="Logo" />
-      <div class="brand-name" id="siteName">ZAYN FF</div>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <img id="storeLogo" class="brand-logo" src="https://files.catbox.moe/o9p9t2.png" alt="Logo" />
+        <h1 id="storeName" class="brand-name">ZAYN FF APP STORE</h1>
+      </div>
+      <a id="telegramLink" class="telegram-btn" href="https://t.me/+2bXadrzbBt85ZWI1" target="_blank" rel="noopener noreferrer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+        </svg>
+        <span>Telegram</span>
+      </a>
     </div>
-    <a id="tgBtn" class="tg-btn hidden" href="#" target="_blank" rel="noopener noreferrer">Join Telegram</a>
   </header>
 
-  <!-- HOME PAGE VIEW -->
-  <main id="homeView" class="container">
-    <div id="ad-slot-home" class="ad-slot"></div>
-    <div class="grid" id="appsGrid">
-      <div class="status-msg">Loading...</div>
+  <main class="container">
+    <div id="statusBanner" class="status-banner"></div>
+
+    <div class="search-wrap">
+      <button id="searchBtn" class="search-icon-btn" type="button" aria-label="Search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
+      <input id="searchInput" class="search-input" type="search" placeholder="Search" autocomplete="off" />
     </div>
+
+    <section id="productsGrid" class="products-grid">
+      <div class="state-box">
+        <div class="spinner"></div>
+      </div>
+    </section>
   </main>
 
-  <!-- APP DETAIL PAGE VIEW -->
-  <section id="detailView" class="detail-page">
-    <div class="detail-card">
-      <img id="dLogo" class="detail-logo" src="" alt="App Logo" />
-      <h1 id="dName" class="detail-name">App Name</h1>
-
-      <div id="dFuncBox" class="func-box hidden">
-        <div class="func-title">Function</div>
-        <div id="dFuncText" class="func-text"></div>
-      </div>
-
-      <div class="btn-stack">
-        <button id="dDownloadBtn" class="btn-dl">Download</button>
-        <a id="dGetKeyBtn" class="btn-key hidden" href="#" target="_blank" rel="noopener noreferrer">Get Key</a>
-        <a id="dHowToBtn" class="btn-key hidden" href="#" target="_blank" rel="noopener noreferrer">How to Download</a>
-      </div>
-    </div>
-    <div id="ad-slot-detail" class="ad-slot"></div>
-  </section>
-
-  <!-- MAINTENANCE POPUP -->
-  <div id="maintOverlay" class="maint-overlay">
-    <div class="maint-dialog">
-      <h3>Maintenance</h3>
-      <p>This app is under maintenance. Please check back later.</p>
-      <button id="okMaintBtn" class="btn-ok" onclick="pressAndRun(this, closeMaintPopup)">OK</button>
+  <!-- Global Maintenance Overlay -->
+  <div id="maintenanceOverlay" class="maintenance-overlay" role="dialog" aria-modal="true">
+    <div class="maintenance-card">
+      <img id="maintLogo" src="https://files.catbox.moe/o9p9t2.png" alt="Logo" />
+      <h2 id="maintStoreName">ZAYN FF APP STORE</h2>
+      <p id="maintMessageText">This website is currently under maintenance. Please visit again later.</p>
     </div>
   </div>
 
-  <!-- Firebase SDKs (App + Auth for Anonymous Sign-in + Realtime Database) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <!-- Download Popup Modal -->
+  <div id="downloadModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <img id="modalImg" class="modal-img" src="" alt="" />
+        <div>
+          <h2 id="modalTitle" class="modal-title"></h2>
+          <p id="modalSub" class="modal-sub"></p>
+        </div>
+      </div>
+      <div id="modalError" class="modal-error"></div>
+      <div class="modal-actions">
+        <button id="modalActionBtn" class="btn-gold" type="button">Download</button>
+        <button id="modalCloseBtn" class="btn-secondary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
 
-  <script>
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      onValue,
+      set,
+      push,
+      onDisconnect,
+      runTransaction,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
     const firebaseConfig = {
-      apiKey: "AIzaSyAFLyprFgtG9MccSFadJ1EQZwVyR741sx8",
-      authDomain: "team-zayn-ff.firebaseapp.com",
-      databaseURL: "https://team-zayn-ff-default-rtdb.firebaseio.com",
-      projectId: "team-zayn-ff",
-      storageBucket: "team-zayn-ff.firebasestorage.app",
-      messagingSenderId: "575843140643",
-      appId: "1:575843140643:web:9e0f36812e0988d1699d96",
-      measurementId: "G-153DEKYGRP"
+      apiKey: "AIzaSyBOIzS0Pgd3gpwqKeoSLe4JKIllSUT8c8Q",
+      authDomain: "zayn-ff-store.firebaseapp.com",
+      databaseURL: "https://zayn-ff-store-default-rtdb.firebaseio.com",
+      projectId: "zayn-ff-store",
+      storageBucket: "zayn-ff-store.firebasestorage.app",
+      messagingSenderId: "196712139045",
+      appId: "1:196712139045:web:77335deaa5e7f7323e72cc",
+      measurementId: "G-8M39FFBKB0"
     };
 
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.database();
+    const DEFAULT_BRANDING = {
+      storeName: "ZAYN FF APP STORE",
+      logoUrl: "https://files.catbox.moe/o9p9t2.png",
+      telegramUrl: "https://t.me/+2bXadrzbBt85ZWI1"
+    };
 
-    // Anonymous Auth + Auto-Create stats/totalUsers Tracking
-    auth.signInAnonymously().then((cred) => {
-      const uid = cred && cred.user ? cred.user.uid : "";
-      if (!uid) return;
-      const storageKey = "zayn_ff_visited_v4";
-      let alreadyVisited = false;
-      try {
-        alreadyVisited = !!localStorage.getItem(storageKey);
-      } catch (_) {}
+    const DEFAULT_MAINT_MSG = "This website is currently under maintenance. Please visit again later.";
+    const MIN_WAIT_MS = 90 * 1000;
+    const TOKEN_TTL_MS = 30 * 60 * 1000;
+    const EARLY_COMPLETION_ERROR = "Invalid callback token for this product.";
 
-      if (!alreadyVisited) {
-        const ref = db.ref("stats/totalUsers");
-        ref.once("value").then((snap) => {
-          const current = snap.exists() ? Number(snap.val() || 0) : 0;
-          return ref.set(current + 1);
-        }).then(() => {
-          try { localStorage.setItem(storageKey, uid); } catch (_) {}
-        }).catch((err) => {
-          console.error("totalUsers update error:", err);
-        });
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const els = {
+      storeLogo: document.getElementById("storeLogo"),
+      storeName: document.getElementById("storeName"),
+      telegramLink: document.getElementById("telegramLink"),
+      statusBanner: document.getElementById("statusBanner"),
+      searchInput: document.getElementById("searchInput"),
+      searchBtn: document.getElementById("searchBtn"),
+      productsGrid: document.getElementById("productsGrid"),
+      maintOverlay: document.getElementById("maintenanceOverlay"),
+      maintLogo: document.getElementById("maintLogo"),
+      maintStoreName: document.getElementById("maintStoreName"),
+      maintMessageText: document.getElementById("maintMessageText"),
+      modal: document.getElementById("downloadModal"),
+      modalImg: document.getElementById("modalImg"),
+      modalTitle: document.getElementById("modalTitle"),
+      modalSub: document.getElementById("modalSub"),
+      modalError: document.getElementById("modalError"),
+      modalCloseBtn: document.getElementById("modalCloseBtn"),
+      modalActionBtn: document.getElementById("modalActionBtn"),
+      toast: document.getElementById("toast")
+    };
+
+    let state = {
+      products: {},
+      branding: { ...DEFAULT_BRANDING },
+      maintenance: { global: false, message: DEFAULT_MAINT_MSG },
+      shortener: { apiKey: "" },
+      loaded: false
+    };
+
+    let toastTimer = null;
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.toast.classList.remove("show"), 3200);
+    }
+
+    function showBanner(msg) {
+      if (!msg) {
+        els.statusBanner.classList.remove("show");
+        els.statusBanner.textContent = "";
+        return;
       }
-    }).catch((err) => {
-      console.error("Anon auth error:", err);
+      els.statusBanner.textContent = msg;
+      els.statusBanner.classList.add("show");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeUrl(url, fallback = "#") {
+      try {
+        const parsed = new URL(url);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.href;
+      } catch (_) {}
+      return fallback;
+    }
+
+    // Connection state & presence
+    onValue(ref(db, ".info/connected"), (snap) => {
+      if (snap.val() === true) {
+        showBanner("");
+        const sessionRef = push(ref(db, "presence"));
+        onDisconnect(sessionRef).remove();
+        set(sessionRef, { online: true, lastSeen: serverTimestamp() }).catch(() => {});
+      } else {
+        showBanner("Connection lost. Reconnecting...");
+      }
     });
 
-    const FALLBACK_LOGO = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="#e9ecef"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#6c757d" font-family="sans-serif" font-size="14" font-weight="bold">APP</text></svg>`
+    if (!localStorage.getItem("zayn_ff_visited_v1")) {
+      runTransaction(ref(db, "analytics/totalUsers"), (current) => (current || 0) + 1)
+        .then(() => localStorage.setItem("zayn_ff_visited_v1", "1"))
+        .catch(() => {});
+    }
+
+    // Branding
+    onValue(ref(db, "settings/branding"), (snap) => {
+      const val = snap.val() || {};
+      state.branding = {
+        storeName: val.storeName || DEFAULT_BRANDING.storeName,
+        logoUrl: safeUrl(val.logoUrl, DEFAULT_BRANDING.logoUrl),
+        telegramUrl: safeUrl(val.telegramUrl, DEFAULT_BRANDING.telegramUrl)
+      };
+      document.title = state.branding.storeName;
+      els.storeName.textContent = state.branding.storeName;
+      els.storeLogo.src = state.branding.logoUrl;
+      els.telegramLink.href = state.branding.telegramUrl;
+      els.maintLogo.src = state.branding.logoUrl;
+      els.maintStoreName.textContent = state.branding.storeName;
+    });
+
+    // Global Maintenance
+    onValue(ref(db, "settings/maintenance"), (snap) => {
+      const val = snap.val() || {};
+      state.maintenance = {
+        global: Boolean(val.global),
+        message: val.message || DEFAULT_MAINT_MSG
+      };
+      els.maintMessageText.textContent = state.maintenance.message;
+      if (state.maintenance.global) {
+        els.maintOverlay.classList.add("open");
+        document.body.classList.add("maintenance-active");
+        closeModal();
+      } else {
+        els.maintOverlay.classList.remove("open");
+        document.body.classList.remove("maintenance-active");
+      }
+      if (state.loaded) renderProducts();
+    });
+
+    // Shortener API key (Global toggle removed; individual products control shortener)
+    onValue(ref(db, "settings/shortener"), (snap) => {
+      const val = snap.val() || {};
+      state.shortener = {
+        apiKey: String(val.apiKey || "").trim()
+      };
+    });
+
+    // Products
+    onValue(
+      ref(db, "products"),
+      (snap) => {
+        state.products = snap.val() || {};
+        state.loaded = true;
+        renderProducts();
+        checkCallbackToken();
+      },
+      (err) => {
+        state.loaded = true;
+        els.productsGrid.innerHTML = `<div class="state-box"><p style="color:#fca5a5;">${escapeHtml(err.message)}</p></div>`;
+      }
     );
 
-    const siteLogoEl = document.getElementById("siteLogo");
-    siteLogoEl.src = FALLBACK_LOGO;
-    siteLogoEl.onerror = () => { siteLogoEl.src = FALLBACK_LOGO; };
+    // Smart Search with Exact Match Priority + Partial + Sensible Fuzzy Match
+    function isFuzzyMatch(query, target) {
+      if (target.includes(query)) return true;
+      // Subsequence match for short queries (e.g., "1f" matching "ff" via shared chars or ordered letters)
+      let qi = 0;
+      for (let ti = 0; ti < target.length && qi < query.length; ti++) {
+        if (target[ti] === query[qi]) qi++;
+      }
+      if (qi === query.length) return true;
+      // Token-overlap for cases like "1f" vs "ff" (remove digits if alphanumeric)
+      const stripped = query.replace(/[0-9]+/g, "");
+      if (stripped.length >= 1 && target.includes(stripped)) return true;
+      return false;
+    }
 
-    let vplinkApiKey = "";
-    let getKeyName = "";
-    let getKeyLink = "";
-    let howToName = "";
-    let howToLink = "";
-    let appsMap = {};
-    let currentDetailId = null;
+    function filterProducts(rawQuery) {
+      const q = rawQuery.trim().toLowerCase();
+      const all = Object.entries(state.products)
+        .filter(([, p]) => p && typeof p === "object" && p.name)
+        .sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
 
-    // Direct 1:1 Edge-Only Cylindrical Scroll Animation
-    let scrollTicking = false;
+      if (!q) return all;
 
-    function updateCards3D() {
-      scrollTicking = false;
-      const homeView = document.getElementById("homeView");
-      if (homeView.classList.contains("hidden")) return;
+      // Exact match priority
+      const exactMatches = all.filter(([, p]) => String(p.name).trim().toLowerCase() === q);
+      if (exactMatches.length > 0) return exactMatches;
 
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
-      document.getElementById("scrollProgress").style.width = pct.toFixed(2) + "%";
+      // Starts-with & substring matches first, then fuzzy matches
+      const seen = new Set();
+      const startsWith = [];
+      const includes = [];
+      const fuzzy = [];
 
-      const vh = window.innerHeight;
-      const headerEl = document.querySelector(".header");
-      const topLimit = headerEl ? headerEl.getBoundingClientRect().height : 64;
-      const cards = document.querySelectorAll(".app-box");
-
-      cards.forEach((card) => {
-        if (card.classList.contains("is-pressed")) {
-          card.style.transform = "perspective(1000px) translateY(4px) scale(0.95)";
-          card.style.opacity = "1";
-          return;
+      for (const entry of all) {
+        const [id, p] = entry;
+        const name = String(p.name).trim().toLowerCase();
+        const ver = String(p.version || "").trim().toLowerCase();
+        if (name.startsWith(q)) {
+          startsWith.push(entry);
+          seen.add(id);
+        } else if (name.includes(q) || ver.includes(q)) {
+          includes.push(entry);
+          seen.add(id);
+        } else if (isFuzzyMatch(q, name.replace(/\s+/g, ""))) {
+          fuzzy.push(entry);
+          seen.add(id);
         }
+      }
 
-        const rect = card.getBoundingClientRect();
-        const h = rect.height || 140;
+      return [...startsWith, ...includes, ...fuzzy];
+    }
 
-        const topOverflow = Math.max(0, topLimit - rect.top);
-        const bottomOverflow = Math.max(0, rect.bottom - vh);
+    function renderProducts() {
+      const entries = filterProducts(els.searchInput.value);
 
-        let exitRatio = 0;
-        let direction = 0;
+      if (entries.length === 0) {
+        els.productsGrid.innerHTML = `<div class="state-box"><div class="state-title">No Apps Found</div></div>`;
+        return;
+      }
 
-        if (topOverflow > 0 && topOverflow >= bottomOverflow) {
-          exitRatio = Math.min(1, topOverflow / h);
-          direction = 1;
-        } else if (bottomOverflow > 0) {
-          exitRatio = Math.min(1, bottomOverflow / h);
-          direction = -1;
-        }
+      els.productsGrid.innerHTML = entries
+        .map(([id, p]) => {
+          const isMaint = state.maintenance.global || Boolean(p.maintenance);
+          const img = safeUrl(p.imageUrl, DEFAULT_BRANDING.logoUrl);
+          return `
+            <article class="card">
+              <div class="card-top">
+                <img class="card-img" src="${escapeHtml(img)}" alt="${escapeHtml(p.name)}" onerror="this.src='${DEFAULT_BRANDING.logoUrl}'" />
+                <div class="card-info">
+                  <h2 class="card-title">${escapeHtml(p.name)}</h2>
+                  <div class="card-meta">
+                    ${p.version ? `<span class="badge gold">v${escapeHtml(p.version)}</span>` : ""}
+                    ${p.size ? `<span class="badge">${escapeHtml(p.size)}</span>` : ""}
+                    ${isMaint ? `<span class="badge maint">Maintenance</span>` : ""}
+                  </div>
+                </div>
+              </div>
+              <button class="btn-download" type="button" data-id="${escapeHtml(id)}" ${isMaint ? "disabled" : ""}>
+                ${isMaint ? "Unavailable" : "Download"}
+              </button>
+            </article>
+          `;
+        })
+        .join("");
 
-        if (exitRatio <= 0) {
-          card.style.transform = "perspective(1000px) rotateX(0deg) scale(1)";
-          card.style.opacity = "1";
-        } else {
-          const rotateX = direction * (exitRatio * 68);
-          const scale = 1 - (exitRatio * 0.20);
-          const opacity = Math.max(0.08, 1 - (exitRatio * 0.92));
-
-          card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-          card.style.opacity = opacity.toFixed(3);
-        }
+      els.productsGrid.querySelectorAll(".btn-download[data-id]").forEach((btn) => {
+        btn.addEventListener("click", () => openDownloadModal(btn.dataset.id));
       });
     }
 
-    function requestScrollUpdate() {
-      if (!scrollTicking) {
-        scrollTicking = true;
-        requestAnimationFrame(updateCards3D);
-      }
-    }
-
-    window.addEventListener("scroll", requestScrollUpdate, { passive: true });
-    window.addEventListener("resize", requestScrollUpdate, { passive: true });
-
-    // Tactile 3D press animation helper
-    function pressAndRun(el, callback, delay = 170) {
-      if (!el) { if (callback) callback(); return; }
-      el.classList.add("is-pressed");
-      if (el.classList.contains("app-box")) requestScrollUpdate();
-      setTimeout(() => {
-        el.classList.remove("is-pressed");
-        if (el.classList.contains("app-box")) requestScrollUpdate();
-        if (callback) callback();
-      }, delay);
-    }
-
-    function bindAnimatedLink(id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.addEventListener("click", function (e) {
-        const href = this.getAttribute("href");
-        if (!href || href === "#") return;
+    els.searchInput.addEventListener("input", renderProducts);
+    els.searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
         e.preventDefault();
-        pressAndRun(this, () => {
-          window.open(href, "_blank", "noopener,noreferrer");
-        }, 150);
-      });
-    }
-
-    bindAnimatedLink("tgBtn");
-    bindAnimatedLink("dGetKeyBtn");
-    bindAnimatedLink("dHowToBtn");
-
-    function applyActionButtons(app) {
-      const gkBtn = document.getElementById("dGetKeyBtn");
-      const gkName = (getKeyName || "").trim();
-      const gkLink = (getKeyLink || "").trim();
-      const gkEnabled = !!(app && app.showGetKey);
-
-      if (gkEnabled && gkName && gkLink) {
-        gkBtn.textContent = gkName;
-        gkBtn.href = gkLink;
-        gkBtn.classList.remove("hidden");
-      } else {
-        gkBtn.removeAttribute("href");
-        gkBtn.classList.add("hidden");
-      }
-
-      const htBtn = document.getElementById("dHowToBtn");
-      const htName = (howToName || "").trim();
-      const htLink = (howToLink || "").trim();
-      const htEnabled = !!(app && app.showHowTo);
-
-      if (htEnabled && htName && htLink) {
-        htBtn.textContent = htName;
-        htBtn.href = htLink;
-        htBtn.classList.remove("hidden");
-      } else {
-        htBtn.removeAttribute("href");
-        htBtn.classList.add("hidden");
-      }
-    }
-
-    // Load Settings
-    db.ref("settings").on("value", (snap) => {
-      const s = snap.exists() ? snap.val() : {};
-      vplinkApiKey = String(s.vplinkApi || "").trim();
-
-      const siteName = String(s.siteName || "ZAYN FF").trim();
-      document.getElementById("siteName").textContent = siteName;
-      document.title = siteName;
-
-      const logoUrl = String(s.siteLogo || "").trim();
-      siteLogoEl.src = logoUrl || FALLBACK_LOGO;
-
-      const tgLink = String(s.telegramLink || "").trim();
-      const tgBtn = document.getElementById("tgBtn");
-      if (tgLink) {
-        tgBtn.href = tgLink;
-        tgBtn.classList.remove("hidden");
-      } else {
-        tgBtn.classList.add("hidden");
-      }
-
-      getKeyName = String(s.getKeyName || "").trim();
-      getKeyLink = String(s.getKeyLink || "").trim();
-      howToName = String(s.howToName || "").trim();
-      howToLink = String(s.howToLink || "").trim();
-
-      if (currentDetailId && appsMap[currentDetailId]) {
-        applyActionButtons(appsMap[currentDetailId]);
-      } else {
-        applyActionButtons(null);
+        renderProducts();
       }
     });
+    els.searchBtn.addEventListener("click", () => {
+      renderProducts();
+      els.searchInput.focus();
+    });
 
-    // Load Apps
-    db.ref("apps").on("value", (snap) => {
-      const grid = document.getElementById("appsGrid");
-      grid.innerHTML = "";
-      appsMap = snap.exists() ? snap.val() : {};
+    function closeModal() {
+      els.modal.classList.remove("open");
+      els.modalError.classList.remove("show");
+      els.modalError.textContent = "";
+      els.modalActionBtn.disabled = false;
+      els.modalActionBtn.textContent = "Download";
+      els.modalActionBtn.onclick = null;
+    }
 
-      const ids = Object.keys(appsMap);
-      if (ids.length === 0) {
-        grid.innerHTML = '<div class="status-msg">No apps available.</div>';
+    els.modalCloseBtn.addEventListener("click", closeModal);
+    els.modal.addEventListener("click", (e) => {
+      if (e.target === els.modal) closeModal();
+    });
+
+    function recordDownloadClick(productId) {
+      runTransaction(ref(db, `products/${productId}/downloads`), (c) => (c || 0) + 1).catch(() => {});
+      runTransaction(ref(db, "analytics/totalDownloads"), (c) => (c || 0) + 1).catch(() => {});
+    }
+
+    function openDownloadModal(productId, errorMessage = "") {
+      if (state.maintenance.global) return;
+      const p = state.products[productId];
+      if (!p) {
+        showToast("Product not found.");
         return;
       }
 
-      ids.forEach((id) => {
-        const app = appsMap[id];
-        if (!app) return;
+      if (p.maintenance) {
+        showToast(state.maintenance.message);
+        return;
+      }
 
-        const isMaint = !!app.maintenance;
-        const box = document.createElement("div");
-        box.className = "app-box";
+      const metaParts = [];
+      if (p.version) metaParts.push(`v${p.version}`);
+      if (p.size) metaParts.push(p.size);
 
-        const img = document.createElement("img");
-        img.className = "app-logo";
-        img.src = app.logo || FALLBACK_LOGO;
-        img.alt = app.name || "App";
-        img.onerror = () => { img.src = FALLBACK_LOGO; };
+      els.modalImg.src = safeUrl(p.imageUrl, DEFAULT_BRANDING.logoUrl);
+      els.modalTitle.textContent = p.name;
+      els.modalSub.textContent = metaParts.join(" • ");
+      els.modal.classList.add("open");
 
-        const nameEl = document.createElement("div");
-        nameEl.className = "app-name";
-        nameEl.textContent = app.name || "App";
+      if (errorMessage) {
+        els.modalError.textContent = errorMessage;
+        els.modalError.classList.add("show");
+      } else {
+        els.modalError.textContent = "";
+        els.modalError.classList.remove("show");
+      }
 
-        box.appendChild(img);
-        box.appendChild(nameEl);
+      els.modalActionBtn.disabled = false;
+      els.modalActionBtn.textContent = "Download";
+      els.modalActionBtn.onclick = () => handleDownloadClick(productId);
+    }
 
-        if (isMaint) {
-          const badge = document.createElement("div");
-          badge.className = "maint-tag";
-          badge.textContent = "MAINTENANCE";
-          box.appendChild(badge);
-          box.onclick = () => pressAndRun(box, openMaintPopup, 160);
+    async function handleDownloadClick(productId) {
+      const p = state.products[productId];
+      if (!p) return;
+
+      const dlUrl = safeUrl(p.downloadUrl, "");
+      if (!dlUrl) {
+        els.modalError.textContent = "Invalid download URL.";
+        els.modalError.classList.add("show");
+        return;
+      }
+
+      const useShortener = Boolean(p.shortener) && state.shortener.apiKey.length > 0;
+
+      // Individual Product Shortener OFF -> Direct download immediately
+      if (!useShortener) {
+        recordDownloadClick(productId);
+        window.open(dlUrl, "_blank", "noopener,noreferrer");
+        closeModal();
+        return;
+      }
+
+      // Individual Product Shortener ON -> Record timestamp silently & start VPLink immediately
+      els.modalActionBtn.disabled = true;
+      const token = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now());
+      const sessionData = {
+        productId,
+        token,
+        startedAt: Date.now(),
+        expiresAt: Date.now() + TOKEN_TTL_MS
+      };
+      localStorage.setItem(`zayn_vp_${productId}`, JSON.stringify(sessionData));
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      const callbackUrl = `${baseUrl}?pid=${encodeURIComponent(productId)}&token=${encodeURIComponent(token)}`;
+      const apiUrl = `https://vplink.in/api?api=${encodeURIComponent(state.shortener.apiKey)}&url=${encodeURIComponent(callbackUrl)}`;
+
+      try {
+        const res = await fetch(apiUrl);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && data.status === "success" && data.shortenedUrl) {
+          window.location.href = data.shortenedUrl;
         } else {
-          box.onclick = () => pressAndRun(box, () => openAppDetail(id, true), 160);
+          throw new Error((data && data.message) || "Shortener error.");
         }
-
-        grid.appendChild(box);
-      });
-
-      handleHashChange();
-      requestScrollUpdate();
-    });
-
-    function openMaintPopup() {
-      document.getElementById("maintOverlay").classList.add("show");
+      } catch (err) {
+        localStorage.removeItem(`zayn_vp_${productId}`);
+        els.modalActionBtn.disabled = false;
+        els.modalError.textContent = err.message || "Shortener error.";
+        els.modalError.classList.add("show");
+      }
     }
 
-    function closeMaintPopup() {
-      document.getElementById("maintOverlay").classList.remove("show");
-    }
+    let callbackChecked = false;
+    function checkCallbackToken() {
+      if (callbackChecked) return;
+      const params = new URLSearchParams(window.location.search);
+      const pid = params.get("pid");
+      const token = params.get("token");
+      if (!pid && !token) return;
+      callbackChecked = true;
 
-    function openAppDetail(id, pushState) {
-      const app = appsMap[id];
-      if (!app || app.maintenance) {
-        showHome();
+      // Clean URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+
+      if (!pid || !token) {
+        showToast(EARLY_COMPLETION_ERROR);
         return;
       }
 
-      currentDetailId = id;
+      const raw = localStorage.getItem(`zayn_vp_${pid}`);
+      localStorage.removeItem(`zayn_vp_${pid}`);
 
-      if (pushState) {
-        history.pushState({ appId: id }, "", "#app=" + encodeURIComponent(id));
-      }
-
-      const dLogo = document.getElementById("dLogo");
-      dLogo.src = app.logo || FALLBACK_LOGO;
-      dLogo.onerror = () => { dLogo.src = FALLBACK_LOGO; };
-
-      document.getElementById("dName").textContent = app.name || "App";
-
-      const funcBox = document.getElementById("dFuncBox");
-      const funcText = document.getElementById("dFuncText");
-      const details = String(app.details || "").trim();
-
-      if (details) {
-        funcText.textContent = details;
-        funcBox.classList.remove("hidden");
-      } else {
-        funcText.textContent = "";
-        funcBox.classList.add("hidden");
-      }
-
-      applyActionButtons(app);
-
-      const dlBtn = document.getElementById("dDownloadBtn");
-      dlBtn.disabled = false;
-      dlBtn.textContent = "Download";
-      dlBtn.onclick = () => pressAndRun(dlBtn, () => startDownload(id, app.link, dlBtn), 170);
-
-      document.getElementById("homeView").classList.add("hidden");
-      document.getElementById("detailView").classList.add("active");
-      window.scrollTo(0, 0);
-    }
-
-    function showHome() {
-      currentDetailId = null;
-      document.getElementById("detailView").classList.remove("active");
-      document.getElementById("homeView").classList.remove("hidden");
-      requestScrollUpdate();
-    }
-
-    function handleHashChange() {
-      const hash = window.location.hash || "";
-      if (hash.startsWith("#app=")) {
-        const id = decodeURIComponent(hash.slice(5));
-        if (appsMap[id] && !appsMap[id].maintenance) {
-          openAppDetail(id, false);
-          return;
-        }
-      }
-      showHome();
-    }
-
-    window.addEventListener("popstate", handleHashChange);
-
-    async function startDownload(appId, destUrl, btn) {
-      if (!destUrl) return;
-
-      // Track per-app & total downloads (safe under secured Firebase rules)
-      try {
-        if (auth.currentUser) {
-          if (appId) {
-            db.ref("apps/" + appId + "/downloads").transaction((c) => (c || 0) + 1);
-          }
-          db.ref("stats/totalDownloads").transaction((c) => (c || 0) + 1);
-        }
-      } catch (_) {}
-
-      const apiKey = vplinkApiKey.trim();
-
-      if (!apiKey) {
-        window.location.href = destUrl;
+      if (!raw) {
+        openDownloadModal(pid, EARLY_COMPLETION_ERROR);
         return;
       }
 
-      btn.disabled = true;
-      btn.textContent = "Please wait...";
-
       try {
-        const jsonUrl = `https://vplink.in/api?api=${encodeURIComponent(apiKey)}&url=${encodeURIComponent(destUrl)}`;
-        const res = await fetch(jsonUrl);
-        const text = await res.text();
-        let finalLink = "";
-
-        try {
-          const parsed = JSON.parse(text);
-          if (parsed && parsed.status === "success" && parsed.shortenedUrl) {
-            finalLink = String(parsed.shortenedUrl).replace(/^"+|"+$/g, "").replace(/\\\//g, "/");
-          }
-        } catch (_) {
-          const cleanText = text.trim().replace(/^"+|"+$/g, "");
-          if (cleanText.startsWith("http")) finalLink = cleanText;
-        }
-
-        if (finalLink) {
-          window.location.href = finalLink;
+        const parsed = JSON.parse(raw);
+        if (parsed.productId !== pid || parsed.token !== token) {
+          openDownloadModal(pid, EARLY_COMPLETION_ERROR);
           return;
         }
-      } catch (_) {}
-
-      try {
-        const textUrl = `https://vplink.in/api?api=${encodeURIComponent(apiKey)}&url=${encodeURIComponent(destUrl)}&format=text`;
-        const res2 = await fetch(textUrl);
-        const link2 = (await res2.text()).trim().replace(/^"+|"+$/g, "");
-        if (link2.startsWith("http")) {
-          window.location.href = link2;
+        if (Date.now() > parsed.expiresAt) {
+          openDownloadModal(pid, EARLY_COMPLETION_ERROR);
           return;
         }
-      } catch (_) {}
 
-      window.location.href = destUrl;
+        // Hidden 90-second elapsed time check
+        const elapsed = Date.now() - Number(parsed.startedAt || 0);
+        if (elapsed < MIN_WAIT_MS) {
+          openDownloadModal(pid, EARLY_COMPLETION_ERROR);
+          return;
+        }
+
+        const p = state.products[pid];
+        const dlUrl = p ? safeUrl(p.downloadUrl, "") : "";
+        if (!dlUrl) {
+          openDownloadModal(pid, "Invalid download URL.");
+          return;
+        }
+
+        recordDownloadClick(pid);
+        window.open(dlUrl, "_blank", "noopener,noreferrer");
+      } catch (_) {
+        openDownloadModal(pid, EARLY_COMPLETION_ERROR);
+      }
     }
   </script>
-
-  <!-- FUTURE AD NETWORK SCRIPT (Adsterra / Monetag) -->
-
 </body>
 </html>
