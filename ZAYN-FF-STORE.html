@@ -682,12 +682,10 @@
     const DEFAULT_MAINT_MSG = "This website is currently under maintenance. Please visit again later.";
     const MIN_SHORTENER_SECONDS = 90;
     const MIN_WAIT_MS = MIN_SHORTENER_SECONDS * 1000;
-    const TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour expiry
-    const BYPASS_COOLDOWN_MS = 60 * 1000;
+    const TOKEN_TTL_MS = 60 * 60 * 1000;
 
     const BYPASS_ERROR_MSG = "FUCK YOU 🖕\nBYPASS DETECTED";
     const INVALID_TOKEN_MSG = "Invalid or expired callback token.";
-
     const ACTIVE_SESSION_KEY = "zayn_vp_active";
 
     const app = initializeApp(firebaseConfig);
@@ -724,6 +722,10 @@
     };
 
     let toastTimer = null;
+    let disconnectBannerTimer = null;
+    let hasConnectedOnce = false;
+    let presenceSessionRef = null;
+    let listenersInitialized = false;
 
     function showToast(msg) {
       els.toast.textContent = msg;
@@ -761,19 +763,6 @@
 
     function pendingKey(productId) {
       return `zayn_vp_pending_${productId}`;
-    }
-
-    function cooldownKey(productId) {
-      return `zayn_vp_block_${productId}`;
-    }
-
-    function getCooldownRemaining(productId) {
-      const until = Number(localStorage.getItem(cooldownKey(productId)) || 0);
-      if (!until || Date.now() >= until) {
-        localStorage.removeItem(cooldownKey(productId));
-        return 0;
-      }
-      return until - Date.now();
     }
 
     // Parse callback from Hash (#vp_pid_token) OR Query (?vp=pid~token or ?pid=...&token=...)
@@ -814,83 +803,110 @@
     // Capture callback immediately before any async call
     const initialCallback = parseCallbackParams();
 
-    // Connection state & presence
-    onValue(ref(db, ".info/connected"), (snap) => {
-      if (snap.val() === true) {
-        showBanner("");
-        const sessionRef = push(ref(db, "presence"));
-        onDisconnect(sessionRef).remove();
-        set(sessionRef, { online: true, lastSeen: serverTimestamp() }).catch(() => {});
-      } else {
-        showBanner("Connection lost. Reconnecting...");
-      }
+    // Separate browser network offline/online status
+    window.addEventListener("offline", () => {
+      clearTimeout(disconnectBannerTimer);
+      showBanner("No internet connection.");
     });
 
-    if (!localStorage.getItem("zayn_ff_visited_v1")) {
-      runTransaction(ref(db, "analytics/totalUsers"), (current) => (current || 0) + 1)
-        .then(() => localStorage.setItem("zayn_ff_visited_v1", "1"))
-        .catch(() => {});
+    window.addEventListener("online", () => {
+      showBanner("");
+    });
+
+    function initFirebaseListeners() {
+      if (listenersInitialized) return;
+      listenersInitialized = true;
+
+      // Debounced Firebase connection state (prevents false "Connection lost" on initial load)
+      onValue(ref(db, ".info/connected"), (snap) => {
+        if (snap.val() === true) {
+          hasConnectedOnce = true;
+          clearTimeout(disconnectBannerTimer);
+          showBanner("");
+
+          if (!presenceSessionRef) {
+            presenceSessionRef = push(ref(db, "presence"));
+          }
+          onDisconnect(presenceSessionRef).remove();
+          set(presenceSessionRef, { online: true, lastSeen: serverTimestamp() }).catch(() => {});
+        } else if (hasConnectedOnce && navigator.onLine) {
+          clearTimeout(disconnectBannerTimer);
+          disconnectBannerTimer = setTimeout(() => {
+            if (navigator.onLine) {
+              showBanner("Connection lost. Reconnecting...");
+            }
+          }, 3000);
+        }
+      });
+
+      if (!localStorage.getItem("zayn_ff_visited_v1")) {
+        runTransaction(ref(db, "analytics/totalUsers"), (current) => (current || 0) + 1)
+          .then(() => localStorage.setItem("zayn_ff_visited_v1", "1"))
+          .catch(() => {});
+      }
+
+      // Branding
+      onValue(ref(db, "settings/branding"), (snap) => {
+        const val = snap.val() || {};
+        state.branding = {
+          storeName: val.storeName || DEFAULT_BRANDING.storeName,
+          logoUrl: safeUrl(val.logoUrl, DEFAULT_BRANDING.logoUrl),
+          telegramUrl: safeUrl(val.telegramUrl, DEFAULT_BRANDING.telegramUrl)
+        };
+        document.title = state.branding.storeName;
+        els.storeName.textContent = state.branding.storeName;
+        els.storeLogo.src = state.branding.logoUrl;
+        els.telegramLink.href = state.branding.telegramUrl;
+        els.maintLogo.src = state.branding.logoUrl;
+        els.maintStoreName.textContent = state.branding.storeName;
+      });
+
+      // Global Maintenance
+      onValue(ref(db, "settings/maintenance"), (snap) => {
+        const val = snap.val() || {};
+        state.maintenance = {
+          global: Boolean(val.global),
+          message: val.message || DEFAULT_MAINT_MSG
+        };
+        els.maintMessageText.textContent = state.maintenance.message;
+        if (state.maintenance.global) {
+          els.maintOverlay.classList.add("open");
+          document.body.classList.add("maintenance-active");
+          closeModal();
+        } else {
+          els.maintOverlay.classList.remove("open");
+          document.body.classList.remove("maintenance-active");
+        }
+        if (state.loaded) renderProducts();
+      });
+
+      // Shortener API key
+      onValue(ref(db, "settings/shortener"), (snap) => {
+        const val = snap.val() || {};
+        state.shortener = {
+          apiKey: String(val.apiKey || "").trim()
+        };
+      });
+
+      // Products
+      onValue(
+        ref(db, "products"),
+        (snap) => {
+          state.products = snap.val() || {};
+          state.loaded = true;
+          renderProducts();
+          if (initialCallback.hasCallback) {
+            processCallbackOnce();
+          }
+        },
+        (err) => {
+          state.loaded = true;
+          els.productsGrid.innerHTML = `<div class="state-box"><p style="color:#fca5a5;">${escapeHtml(err.message)}</p></div>`;
+        }
+      );
     }
 
-    // Branding
-    onValue(ref(db, "settings/branding"), (snap) => {
-      const val = snap.val() || {};
-      state.branding = {
-        storeName: val.storeName || DEFAULT_BRANDING.storeName,
-        logoUrl: safeUrl(val.logoUrl, DEFAULT_BRANDING.logoUrl),
-        telegramUrl: safeUrl(val.telegramUrl, DEFAULT_BRANDING.telegramUrl)
-      };
-      document.title = state.branding.storeName;
-      els.storeName.textContent = state.branding.storeName;
-      els.storeLogo.src = state.branding.logoUrl;
-      els.telegramLink.href = state.branding.telegramUrl;
-      els.maintLogo.src = state.branding.logoUrl;
-      els.maintStoreName.textContent = state.branding.storeName;
-    });
-
-    // Global Maintenance
-    onValue(ref(db, "settings/maintenance"), (snap) => {
-      const val = snap.val() || {};
-      state.maintenance = {
-        global: Boolean(val.global),
-        message: val.message || DEFAULT_MAINT_MSG
-      };
-      els.maintMessageText.textContent = state.maintenance.message;
-      if (state.maintenance.global) {
-        els.maintOverlay.classList.add("open");
-        document.body.classList.add("maintenance-active");
-        closeModal();
-      } else {
-        els.maintOverlay.classList.remove("open");
-        document.body.classList.remove("maintenance-active");
-      }
-      if (state.loaded) renderProducts();
-    });
-
-    // Shortener API key
-    onValue(ref(db, "settings/shortener"), (snap) => {
-      const val = snap.val() || {};
-      state.shortener = {
-        apiKey: String(val.apiKey || "").trim()
-      };
-    });
-
-    // Products
-    onValue(
-      ref(db, "products"),
-      (snap) => {
-        state.products = snap.val() || {};
-        state.loaded = true;
-        renderProducts();
-        if (initialCallback.hasCallback) {
-          processCallbackOnce();
-        }
-      },
-      (err) => {
-        state.loaded = true;
-        els.productsGrid.innerHTML = `<div class="state-box"><p style="color:#fca5a5;">${escapeHtml(err.message)}</p></div>`;
-      }
-    );
+    initFirebaseListeners();
 
     // Smart Search with Exact Match Priority + Partial + Fuzzy Match
     function isFuzzyMatch(query, target) {
@@ -986,13 +1002,18 @@
       els.searchInput.focus();
     });
 
-    function closeModal() {
-      els.modal.classList.remove("open");
+    function resetModalUI() {
       els.modalError.classList.remove("show");
       els.modalError.textContent = "";
+      els.modalActionBtn.style.display = "inline-block";
       els.modalActionBtn.disabled = false;
       els.modalActionBtn.textContent = "Download";
       els.modalActionBtn.onclick = null;
+    }
+
+    function closeModal() {
+      els.modal.classList.remove("open");
+      resetModalUI();
     }
 
     els.modalCloseBtn.addEventListener("click", closeModal);
@@ -1005,7 +1026,7 @@
       runTransaction(ref(db, "analytics/totalDownloads"), (c) => (c || 0) + 1).catch(() => {});
     }
 
-    function openDownloadModal(productId, errorMessage = "") {
+    function openDownloadModal(productId, errorMessage = "", hideDownloadBtn = false) {
       if (state.maintenance.global) return;
       const p = state.products[productId];
       if (!p) {
@@ -1019,6 +1040,8 @@
         return;
       }
 
+      resetModalUI();
+
       const metaParts = [];
       if (p.version) metaParts.push(`v${p.version}`);
       if (p.size) metaParts.push(p.size);
@@ -1028,21 +1051,21 @@
       els.modalSub.textContent = metaParts.join(" • ");
       els.modal.classList.add("open");
 
-      const cooldownLeft = getCooldownRemaining(productId);
       if (errorMessage) {
         els.modalError.textContent = errorMessage;
         els.modalError.classList.add("show");
-      } else if (cooldownLeft > 0) {
-        els.modalError.textContent = BYPASS_ERROR_MSG;
-        els.modalError.classList.add("show");
-      } else {
-        els.modalError.textContent = "";
-        els.modalError.classList.remove("show");
       }
 
-      els.modalActionBtn.disabled = false;
-      els.modalActionBtn.textContent = "Download";
-      els.modalActionBtn.onclick = () => handleDownloadClick(productId);
+      if (hideDownloadBtn) {
+        els.modalActionBtn.style.display = "none";
+        els.modalActionBtn.disabled = true;
+        els.modalActionBtn.onclick = null;
+      } else {
+        els.modalActionBtn.style.display = "inline-block";
+        els.modalActionBtn.disabled = false;
+        els.modalActionBtn.textContent = "Download";
+        els.modalActionBtn.onclick = () => handleDownloadClick(productId);
+      }
     }
 
     function generateToken() {
@@ -1073,14 +1096,7 @@
         return;
       }
 
-      // Active bypass cooldown check
-      if (getCooldownRemaining(productId) > 0) {
-        els.modalError.textContent = BYPASS_ERROR_MSG;
-        els.modalError.classList.add("show");
-        return;
-      }
-
-      // Save pending session + bind productId, downloadUrl, token & exact timestamp
+      // Start fresh pending attempt with new token and timestamp
       els.modalActionBtn.disabled = true;
       const token = generateToken();
       const sessionData = {
@@ -1096,7 +1112,6 @@
       localStorage.setItem(pendingKey(productId), serialized);
       localStorage.setItem(ACTIVE_SESSION_KEY, serialized);
 
-      // Use URL Hash (#vp_pid_token) so shorteners/proxies never strip query parameters
       const baseUrl = `${window.location.origin}${window.location.pathname}`;
       const callbackUrl = `${baseUrl}#vp_${encodeURIComponent(productId)}_${encodeURIComponent(token)}`;
       const apiUrl = `https://vplink.in/api?api=${encodeURIComponent(state.shortener.apiKey)}&url=${encodeURIComponent(callbackUrl)}`;
@@ -1111,8 +1126,7 @@
           throw new Error((data && data.message) || "Shortener error.");
         }
       } catch (err) {
-        localStorage.removeItem(pendingKey(productId));
-        localStorage.removeItem(ACTIVE_SESSION_KEY);
+        clearPendingSession(productId);
         els.modalActionBtn.disabled = false;
         els.modalError.textContent = err.message || "Shortener error.";
         els.modalError.classList.add("show");
@@ -1154,7 +1168,7 @@
 
       const { pid, token } = initialCallback;
 
-      // Clean URL & hash after capturing into memory
+      // Clean URL & hash immediately after capturing into memory
       window.history.replaceState({}, document.title, window.location.pathname);
 
       if (!pid || !token) {
@@ -1164,7 +1178,7 @@
 
       const raw = readPendingSession(pid);
       if (!raw) {
-        openDownloadModal(pid, INVALID_TOKEN_MSG);
+        openDownloadModal(pid, INVALID_TOKEN_MSG, false);
         return;
       }
 
@@ -1173,11 +1187,10 @@
         parsed = JSON.parse(raw);
       } catch (_) {
         clearPendingSession(pid);
-        openDownloadModal(pid, INVALID_TOKEN_MSG);
+        openDownloadModal(pid, INVALID_TOKEN_MSG, false);
         return;
       }
 
-      // Strictly verify productId, token, and unused status
       if (
         !parsed ||
         parsed.used === true ||
@@ -1185,34 +1198,32 @@
         parsed.token !== token ||
         typeof parsed.startedAt !== "number"
       ) {
-        openDownloadModal(pid, INVALID_TOKEN_MSG);
+        openDownloadModal(pid, INVALID_TOKEN_MSG, false);
         return;
       }
 
-      // Expiry check
       if (Date.now() > Number(parsed.expiresAt || 0)) {
         clearPendingSession(pid);
-        openDownloadModal(pid, INVALID_TOKEN_MSG);
+        openDownloadModal(pid, INVALID_TOKEN_MSG, false);
         return;
       }
 
-      // Consume pending session (prevents replay / reuse)
+      // Consume pending session (single-use)
       parsed.used = true;
       clearPendingSession(pid);
 
-      // Elapsed time check from original Download click
+      // Bypass Detection (< 90s): hide Download button, show only Close + Bypass Error
       const elapsedMs = Date.now() - parsed.startedAt;
       if (elapsedMs < MIN_WAIT_MS) {
-        localStorage.setItem(cooldownKey(pid), String(Date.now() + BYPASS_COOLDOWN_MS));
-        openDownloadModal(pid, BYPASS_ERROR_MSG);
+        openDownloadModal(pid, BYPASS_ERROR_MSG, true);
         return;
       }
 
-      // Valid completion >= 90s -> open original product download URL automatically
+      // Valid completion >= 90s -> open original product download URL
       const p = state.products[pid];
       const finalUrl = safeUrl((p && p.downloadUrl) || parsed.downloadUrl, "");
       if (!finalUrl) {
-        openDownloadModal(pid, "Invalid download URL.");
+        openDownloadModal(pid, "Invalid download URL.", false);
         return;
       }
 
