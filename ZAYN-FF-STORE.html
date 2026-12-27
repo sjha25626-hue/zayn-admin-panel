@@ -682,11 +682,11 @@
     const DEFAULT_MAINT_MSG = "This website is currently under maintenance. Please visit again later.";
     const MIN_SHORTENER_SECONDS = 90;
     const MIN_WAIT_MS = MIN_SHORTENER_SECONDS * 1000;
-    const TOKEN_TTL_MS = 60 * 60 * 1000;
+    const TOKEN_TTL_SECONDS = 600; // 10 minutes
+    const TOKEN_TTL_MS = TOKEN_TTL_SECONDS * 1000;
 
     const BYPASS_ERROR_MSG = "FUCK YOU 🖕\nBYPASS DETECTED";
     const LINK_EXPIRED_MSG = "LINK EXPIRED";
-    const ACTIVE_SESSION_KEY = "zayn_vp_active";
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
@@ -763,28 +763,54 @@
       return fallback;
     }
 
-    function pendingKey(productId) {
-      return `zayn_vp_pending_${productId}`;
+    // Store each attempt independently by productId + token with fixed 10-minute expiry
+    function tokenStorageKey(productId, token) {
+      return `zayn_vp_tok_${productId}_${token}`;
     }
 
-    // Re-enable Download button & clear incomplete redirect state when user presses Back (bfcache)
+    function savePendingSession(sessionData) {
+      localStorage.setItem(tokenStorageKey(sessionData.productId, sessionData.token), JSON.stringify(sessionData));
+    }
+
+    function readPendingSession(pid, token) {
+      return localStorage.getItem(tokenStorageKey(pid, token));
+    }
+
+    function removePendingSession(pid, token) {
+      localStorage.removeItem(tokenStorageKey(pid, token));
+    }
+
+    function cleanupExpiredSessions() {
+      const now = Date.now();
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key || !key.startsWith("zayn_vp_tok_")) continue;
+        try {
+          const parsed = JSON.parse(localStorage.getItem(key) || "");
+          if (!parsed || typeof parsed.expiresAt !== "number" || now > parsed.expiresAt || parsed.used === true) {
+            keysToRemove.push(key);
+          }
+        } catch (_) {
+          keysToRemove.push(key);
+        }
+      }
+      keysToRemove.forEach((k) => localStorage.removeItem(k));
+    }
+
+    cleanupExpiredSessions();
+
+    // Re-enable Download button when user presses Android Back (bfcache) WITHOUT expiring or deleting the pending token
     window.addEventListener("pageshow", () => {
       if (isRedirectingToShortener) {
         isRedirectingToShortener = false;
-        if (currentModalProductId) {
-          clearPendingSession(currentModalProductId);
-        }
-        if (els.modal.classList.contains("open")) {
-          els.modalActionBtn.style.display = "inline-block";
-          els.modalActionBtn.disabled = false;
-          els.modalActionBtn.textContent = "Download";
-          if (currentModalProductId) {
-            els.modalActionBtn.onclick = () => handleDownloadClick(currentModalProductId);
-          }
-        }
-      } else if (els.modal.classList.contains("open") && els.modalActionBtn.style.display !== "none") {
+      }
+      if (els.modal.classList.contains("open") && els.modalActionBtn.style.display !== "none") {
         els.modalActionBtn.disabled = false;
         els.modalActionBtn.textContent = "Download";
+        if (currentModalProductId) {
+          els.modalActionBtn.onclick = () => handleDownloadClick(currentModalProductId);
+        }
       }
     });
 
@@ -1027,6 +1053,7 @@
       els.modalActionBtn.onclick = null;
     }
 
+    // Close only hides the popup and resets UI state — never deletes or expires pending shortener tokens
     function closeModal() {
       isRedirectingToShortener = false;
       currentModalProductId = null;
@@ -1116,22 +1143,22 @@
         return;
       }
 
-      // Fresh attempt with new unique token & timestamp
+      // Independent attempt with unique token, creation timestamp, and fixed 10-minute expiry
       els.modalActionBtn.disabled = true;
       isRedirectingToShortener = true;
+      const now = Date.now();
       const token = generateToken();
       const sessionData = {
         productId,
         downloadUrl: dlUrl,
         token,
-        startedAt: Date.now(),
-        expiresAt: Date.now() + TOKEN_TTL_MS,
+        createdAt: now,
+        startedAt: now,
+        expiresAt: now + TOKEN_TTL_MS,
         used: false
       };
 
-      const serialized = JSON.stringify(sessionData);
-      localStorage.setItem(pendingKey(productId), serialized);
-      localStorage.setItem(ACTIVE_SESSION_KEY, serialized);
+      savePendingSession(sessionData);
 
       const baseUrl = `${window.location.origin}${window.location.pathname}`;
       const callbackUrl = `${baseUrl}#vp_${encodeURIComponent(productId)}_${encodeURIComponent(token)}`;
@@ -1148,38 +1175,10 @@
         }
       } catch (err) {
         isRedirectingToShortener = false;
-        clearPendingSession(productId);
+        removePendingSession(productId, token);
         els.modalActionBtn.disabled = false;
         els.modalError.textContent = err.message || "Shortener error.";
         els.modalError.classList.add("show");
-      }
-    }
-
-    function readPendingSession(pid) {
-      const byPid = localStorage.getItem(pendingKey(pid));
-      if (byPid) return byPid;
-      const active = localStorage.getItem(ACTIVE_SESSION_KEY);
-      if (active) {
-        try {
-          const parsed = JSON.parse(active);
-          if (parsed && parsed.productId === pid) return active;
-        } catch (_) {}
-      }
-      return null;
-    }
-
-    function clearPendingSession(pid) {
-      localStorage.removeItem(pendingKey(pid));
-      const active = localStorage.getItem(ACTIVE_SESSION_KEY);
-      if (active) {
-        try {
-          const parsed = JSON.parse(active);
-          if (parsed && parsed.productId === pid) {
-            localStorage.removeItem(ACTIVE_SESSION_KEY);
-          }
-        } catch (_) {
-          localStorage.removeItem(ACTIVE_SESSION_KEY);
-        }
       }
     }
 
@@ -1198,7 +1197,7 @@
         return;
       }
 
-      const raw = readPendingSession(pid);
+      const raw = readPendingSession(pid, token);
       if (!raw) {
         openDownloadModal(pid, LINK_EXPIRED_MSG, true);
         return;
@@ -1208,7 +1207,7 @@
       try {
         parsed = JSON.parse(raw);
       } catch (_) {
-        clearPendingSession(pid);
+        removePendingSession(pid, token);
         openDownloadModal(pid, LINK_EXPIRED_MSG, true);
         return;
       }
@@ -1219,30 +1218,34 @@
         parsed.used === true ||
         parsed.productId !== pid ||
         parsed.token !== token ||
-        typeof parsed.startedAt !== "number"
+        typeof parsed.startedAt !== "number" ||
+        typeof parsed.expiresAt !== "number"
       ) {
         openDownloadModal(pid, LINK_EXPIRED_MSG, true);
         return;
       }
 
-      if (Date.now() > Number(parsed.expiresAt || 0)) {
-        clearPendingSession(pid);
+      const now = Date.now();
+
+      // 1. Check 10-minute (600s) link expiry independently of the 90s bypass check
+      if (now > parsed.expiresAt) {
+        removePendingSession(pid, token);
         openDownloadModal(pid, LINK_EXPIRED_MSG, true);
         return;
       }
 
-      // Consume pending session (single-use)
+      // Consume pending session (one-time use)
       parsed.used = true;
-      clearPendingSession(pid);
+      removePendingSession(pid, token);
 
-      // Bypass Detection (< 90s)
-      const elapsedMs = Date.now() - parsed.startedAt;
+      // 2. Check 90-second Bypass Detection independently within the valid 10-minute window
+      const elapsedMs = now - parsed.startedAt;
       if (elapsedMs < MIN_WAIT_MS) {
         openDownloadModal(pid, BYPASS_ERROR_MSG, true);
         return;
       }
 
-      // Valid completion >= 90s -> open original product download URL
+      // Valid completion (>= 90s and <= 10m) -> open original product download URL
       const p = state.products[pid];
       const finalUrl = safeUrl((p && p.downloadUrl) || parsed.downloadUrl, "");
       if (!finalUrl) {
