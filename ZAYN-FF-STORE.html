@@ -145,21 +145,29 @@
       display: block;
     }
 
-    /* Search Bar */
+    /* Search Bar UI */
     .search-wrap {
       margin: 20px 0;
-      position: relative;
       display: flex;
       align-items: center;
+      gap: 10px;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0 14px;
+      height: 50px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-wrap:focus-within {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(255, 46, 76, 0.18);
     }
 
     .search-icon-btn {
-      position: absolute;
-      left: 6px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 38px;
-      height: 38px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -167,31 +175,32 @@
       background: transparent;
       color: var(--muted);
       cursor: pointer;
-      border-radius: 10px;
-      transition: color 0.18s ease, background 0.18s ease;
+      padding: 4px;
+      flex-shrink: 0;
+      transition: color 0.18s ease;
     }
 
     .search-icon-btn:hover, .search-icon-btn:active {
       color: var(--gold);
-      background: rgba(255, 255, 255, 0.05);
     }
 
     .search-input {
+      flex: 1;
       width: 100%;
-      padding: 14px 16px 14px 48px;
-      border-radius: 14px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+      min-width: 0;
+      height: 100%;
+      border: none;
+      background: transparent;
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.96rem;
+      font-family: inherit;
+      line-height: 1;
       outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-      backdrop-filter: blur(12px);
     }
 
-    .search-input:focus {
-      border-color: var(--red);
-      box-shadow: 0 0 0 3px rgba(255, 46, 76, 0.18);
+    .search-input::placeholder {
+      color: var(--muted);
+      opacity: 1;
     }
 
     /* Grid */
@@ -495,14 +504,17 @@
 
     .modal-error {
       display: none;
-      margin-bottom: 14px;
-      padding: 12px 14px;
+      margin-bottom: 16px;
+      padding: 14px;
       border-radius: 12px;
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.14);
       color: #fca5a5;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: center;
       line-height: 1.5;
+      white-space: pre-line;
     }
 
     .modal-error.show {
@@ -563,6 +575,7 @@
       max-width: calc(100vw - 32px);
       text-align: center;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      white-space: pre-line;
     }
 
     .toast.show {
@@ -667,9 +680,13 @@
     };
 
     const DEFAULT_MAINT_MSG = "This website is currently under maintenance. Please visit again later.";
-    const MIN_WAIT_MS = 90 * 1000;
+    const MIN_SHORTENER_SECONDS = 90;
+    const MIN_WAIT_MS = MIN_SHORTENER_SECONDS * 1000;
     const TOKEN_TTL_MS = 30 * 60 * 1000;
-    const EARLY_COMPLETION_ERROR = "Invalid callback token for this product.";
+    const BYPASS_COOLDOWN_MS = 60 * 1000;
+
+    const BYPASS_ERROR_MSG = "FUCK YOU 🖕\nBYPASS DETECTED";
+    const INVALID_TOKEN_MSG = "Invalid or expired callback token.";
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
@@ -710,7 +727,7 @@
       els.toast.textContent = msg;
       els.toast.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => els.toast.classList.remove("show"), 3200);
+      toastTimer = setTimeout(() => els.toast.classList.remove("show"), 3500);
     }
 
     function showBanner(msg) {
@@ -738,6 +755,23 @@
         if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.href;
       } catch (_) {}
       return fallback;
+    }
+
+    function pendingKey(productId) {
+      return `zayn_vp_pending_${productId}`;
+    }
+
+    function cooldownKey(productId) {
+      return `zayn_vp_block_${productId}`;
+    }
+
+    function getCooldownRemaining(productId) {
+      const until = Number(localStorage.getItem(cooldownKey(productId)) || 0);
+      if (!until || Date.now() >= until) {
+        localStorage.removeItem(cooldownKey(productId));
+        return 0;
+      }
+      return until - Date.now();
     }
 
     // Connection state & presence
@@ -816,16 +850,14 @@
       }
     );
 
-    // Smart Search with Exact Match Priority + Partial + Sensible Fuzzy Match
+    // Smart Search with Exact Match Priority + Partial + Fuzzy Match
     function isFuzzyMatch(query, target) {
       if (target.includes(query)) return true;
-      // Subsequence match for short queries (e.g., "1f" matching "ff" via shared chars or ordered letters)
       let qi = 0;
       for (let ti = 0; ti < target.length && qi < query.length; ti++) {
         if (target[ti] === query[qi]) qi++;
       }
       if (qi === query.length) return true;
-      // Token-overlap for cases like "1f" vs "ff" (remove digits if alphanumeric)
       const stripped = query.replace(/[0-9]+/g, "");
       if (stripped.length >= 1 && target.includes(stripped)) return true;
       return false;
@@ -839,29 +871,23 @@
 
       if (!q) return all;
 
-      // Exact match priority
       const exactMatches = all.filter(([, p]) => String(p.name).trim().toLowerCase() === q);
       if (exactMatches.length > 0) return exactMatches;
 
-      // Starts-with & substring matches first, then fuzzy matches
-      const seen = new Set();
       const startsWith = [];
       const includes = [];
       const fuzzy = [];
 
       for (const entry of all) {
-        const [id, p] = entry;
+        const [, p] = entry;
         const name = String(p.name).trim().toLowerCase();
         const ver = String(p.version || "").trim().toLowerCase();
         if (name.startsWith(q)) {
           startsWith.push(entry);
-          seen.add(id);
         } else if (name.includes(q) || ver.includes(q)) {
           includes.push(entry);
-          seen.add(id);
         } else if (isFuzzyMatch(q, name.replace(/\s+/g, ""))) {
           fuzzy.push(entry);
-          seen.add(id);
         }
       }
 
@@ -959,8 +985,12 @@
       els.modalSub.textContent = metaParts.join(" • ");
       els.modal.classList.add("open");
 
+      const cooldownLeft = getCooldownRemaining(productId);
       if (errorMessage) {
         els.modalError.textContent = errorMessage;
+        els.modalError.classList.add("show");
+      } else if (cooldownLeft > 0) {
+        els.modalError.textContent = BYPASS_ERROR_MSG;
         els.modalError.classList.add("show");
       } else {
         els.modalError.textContent = "";
@@ -970,6 +1000,13 @@
       els.modalActionBtn.disabled = false;
       els.modalActionBtn.textContent = "Download";
       els.modalActionBtn.onclick = () => handleDownloadClick(productId);
+    }
+
+    function generateToken() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
     }
 
     async function handleDownloadClick(productId) {
@@ -985,26 +1022,35 @@
 
       const useShortener = Boolean(p.shortener) && state.shortener.apiKey.length > 0;
 
-      // Individual Product Shortener OFF -> Direct download immediately
+      // Shortener OFF -> Direct download immediately
       if (!useShortener) {
         recordDownloadClick(productId);
-        window.open(dlUrl, "_blank", "noopener,noreferrer");
+        window.location.href = dlUrl;
         closeModal();
         return;
       }
 
-      // Individual Product Shortener ON -> Record timestamp silently & start VPLink immediately
+      // Check bypass cooldown before starting new attempt
+      if (getCooldownRemaining(productId) > 0) {
+        els.modalError.textContent = BYPASS_ERROR_MSG;
+        els.modalError.classList.add("show");
+        return;
+      }
+
+      // Shortener ON -> Save pending session + exact original timestamp & open VPLink
       els.modalActionBtn.disabled = true;
-      const token = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now());
+      const token = generateToken();
       const sessionData = {
         productId,
         token,
         startedAt: Date.now(),
-        expiresAt: Date.now() + TOKEN_TTL_MS
+        expiresAt: Date.now() + TOKEN_TTL_MS,
+        used: false
       };
-      localStorage.setItem(`zayn_vp_${productId}`, JSON.stringify(sessionData));
 
-      const baseUrl = window.location.origin + window.location.pathname;
+      localStorage.setItem(pendingKey(productId), JSON.stringify(sessionData));
+
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
       const callbackUrl = `${baseUrl}?pid=${encodeURIComponent(productId)}&token=${encodeURIComponent(token)}`;
       const apiUrl = `https://vplink.in/api?api=${encodeURIComponent(state.shortener.apiKey)}&url=${encodeURIComponent(callbackUrl)}`;
 
@@ -1018,7 +1064,7 @@
           throw new Error((data && data.message) || "Shortener error.");
         }
       } catch (err) {
-        localStorage.removeItem(`zayn_vp_${productId}`);
+        localStorage.removeItem(pendingKey(productId));
         els.modalActionBtn.disabled = false;
         els.modalError.textContent = err.message || "Shortener error.";
         els.modalError.classList.add("show");
@@ -1029,57 +1075,72 @@
     function checkCallbackToken() {
       if (callbackChecked) return;
       const params = new URLSearchParams(window.location.search);
-      const pid = params.get("pid");
-      const token = params.get("token");
+      const pid = (params.get("pid") || "").trim();
+      const token = (params.get("token") || "").trim();
+
       if (!pid && !token) return;
       callbackChecked = true;
 
-      // Clean URL
+      // Clean URL immediately so refresh cannot replay callback
       window.history.replaceState({}, document.title, window.location.pathname);
 
       if (!pid || !token) {
-        showToast(EARLY_COMPLETION_ERROR);
+        showToast(INVALID_TOKEN_MSG);
         return;
       }
 
-      const raw = localStorage.getItem(`zayn_vp_${pid}`);
-      localStorage.removeItem(`zayn_vp_${pid}`);
+      const raw = localStorage.getItem(pendingKey(pid));
+      // Consume pending token immediately (prevents replay / reuse)
+      localStorage.removeItem(pendingKey(pid));
 
       if (!raw) {
-        openDownloadModal(pid, EARLY_COMPLETION_ERROR);
+        openDownloadModal(pid, INVALID_TOKEN_MSG);
         return;
       }
 
+      let parsed;
       try {
-        const parsed = JSON.parse(raw);
-        if (parsed.productId !== pid || parsed.token !== token) {
-          openDownloadModal(pid, EARLY_COMPLETION_ERROR);
-          return;
-        }
-        if (Date.now() > parsed.expiresAt) {
-          openDownloadModal(pid, EARLY_COMPLETION_ERROR);
-          return;
-        }
-
-        // Hidden 90-second elapsed time check
-        const elapsed = Date.now() - Number(parsed.startedAt || 0);
-        if (elapsed < MIN_WAIT_MS) {
-          openDownloadModal(pid, EARLY_COMPLETION_ERROR);
-          return;
-        }
-
-        const p = state.products[pid];
-        const dlUrl = p ? safeUrl(p.downloadUrl, "") : "";
-        if (!dlUrl) {
-          openDownloadModal(pid, "Invalid download URL.");
-          return;
-        }
-
-        recordDownloadClick(pid);
-        window.open(dlUrl, "_blank", "noopener,noreferrer");
+        parsed = JSON.parse(raw);
       } catch (_) {
-        openDownloadModal(pid, EARLY_COMPLETION_ERROR);
+        openDownloadModal(pid, INVALID_TOKEN_MSG);
+        return;
       }
+
+      if (
+        !parsed ||
+        parsed.used === true ||
+        parsed.productId !== pid ||
+        parsed.token !== token ||
+        typeof parsed.startedAt !== "number"
+      ) {
+        openDownloadModal(pid, INVALID_TOKEN_MSG);
+        return;
+      }
+
+      if (Date.now() > Number(parsed.expiresAt || 0)) {
+        openDownloadModal(pid, INVALID_TOKEN_MSG);
+        return;
+      }
+
+      // Check real elapsed time from original Download click
+      const elapsedMs = Date.now() - parsed.startedAt;
+      if (elapsedMs < MIN_WAIT_MS) {
+        // Bypass detected -> block download + record cooldown + show exact error
+        localStorage.setItem(cooldownKey(pid), String(Date.now() + BYPASS_COOLDOWN_MS));
+        openDownloadModal(pid, BYPASS_ERROR_MSG);
+        return;
+      }
+
+      // Valid completion after >= 90 seconds -> open product's original download URL directly
+      const p = state.products[pid];
+      const dlUrl = p ? safeUrl(p.downloadUrl, "") : "";
+      if (!dlUrl) {
+        openDownloadModal(pid, "Invalid download URL.");
+        return;
+      }
+
+      recordDownloadClick(pid);
+      window.location.href = dlUrl;
     }
   </script>
 </body>
