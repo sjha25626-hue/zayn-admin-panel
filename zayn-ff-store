@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ZAYN FF STORE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #050507;
+      --bg-card: rgba(16, 16, 22, 0.8);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 46, 76, 0.45);
+      --red: #ff2e4c;
+      --red-glow: rgba(255, 46, 76, 0.32);
+      --gold: #f5c542;
+      --gold-glow: rgba(245, 197, 66, 0.25);
+      --text: #f5f5f7;
+      --muted: #9a9aa6;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-color: var(--bg-dark);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(255, 46, 76, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 85%, rgba(245, 197, 66, 0.10), transparent 36%);
+      background-attachment: fixed;
+    }
+
+    body.maintenance-active {
+      overflow: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(5, 5, 7, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid rgba(245, 197, 66, 0.45);
+      box-shadow: 0 0 18px var(--red-glow);
+      background: #121218;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      background: linear-gradient(90deg, #ffffff 0%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .telegram-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255, 46, 76, 0.2), rgba(245, 197, 66, 0.16));
+      border: 1px solid rgba(245, 197, 66, 0.4);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .telegram-btn:hover, .telegram-btn:active {
+      transform: translateY(-1px);
+      border-color: var(--gold);
+      box-shadow: 0 0 18px var(--gold-glow);
+    }
+
+    /* Status Banner */
+    .status-banner {
+      display: none;
+      margin: 14px 0 0;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+    }
+
+    .status-banner.show {
+      display: block;
+    }
+
+    /* Search Bar */
+    .search-wrap {
+      margin: 20px 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon-btn {
+      position: absolute;
+      left: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 10px;
+      transition: color 0.18s ease, background 0.18s ease;
+    }
+
+    .search-icon-btn:hover, .search-icon-btn:active {
+      color: var(--gold);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 14px 16px 14px 48px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      backdrop-filter: blur(12px);
+    }
+
+    .search-input:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(255, 46, 76, 0.18);
+    }
+
+    /* Grid */
+    .products-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding-bottom: 40px;
+    }
+
+    @media (min-width: 600px) {
+      .products-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 960px) {
+      .products-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+    }
+
+    /* Product Card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--red), var(--gold), transparent);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-hover);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 46, 76, 0.14);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card-img {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      object-fit: cover;
+      background: #14141b;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+
+    .card-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .badge.gold {
+      color: var(--gold);
+      border-color: rgba(245, 197, 66, 0.3);
+      background: rgba(245, 197, 66, 0.08);
+    }
+
+    .badge.maint {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .btn-download {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--red) 0%, #c81d38 100%);
+      box-shadow: 0 4px 18px var(--red-glow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-download:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(255, 46, 76, 0.5);
+    }
+
+    .btn-download:disabled {
+      background: #27272f;
+      color: #7c7c89;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Loader & Empty State */
+    .state-box {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 56px 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .state-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-top-color: var(--red);
+      border-right-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 14px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Global Maintenance Overlay */
+    .maintenance-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(5, 5, 7, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .maintenance-overlay.open {
+      display: flex;
+    }
+
+    .maintenance-card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(16, 16, 22, 0.92);
+      border: 1px solid rgba(245, 197, 66, 0.35);
+      border-radius: 22px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), 0 0 38px rgba(255, 46, 76, 0.18);
+    }
+
+    .maintenance-card img {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      object-fit: cover;
+      border: 1px solid rgba(245, 197, 66, 0.5);
+      box-shadow: 0 0 22px var(--red-glow);
+      margin-bottom: 16px;
+    }
+
+    .maintenance-card h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #fff, var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+
+    .maintenance-card p {
+      font-size: 0.94rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* Download Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: #101016;
+      border: 1px solid rgba(245, 197, 66, 0.28);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), 0 0 36px rgba(255, 46, 76, 0.18);
+      animation: modalIn 0.2s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .modal-img {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #191922;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .modal-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .modal-error {
+      display: none;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .modal-error.show {
+      display: block;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-gold {
+      flex: 1.5;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold) 0%, #d49c1e 100%);
+      color: #111116;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 16px var(--gold-glow);
+    }
+
+    .btn-gold:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #181822;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 600;
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <img id="storeLogo" class="brand-logo" src="https://files.catbox.moe/o9p9t2.png" alt="Logo" />
+        <h1 id="storeName" class="brand-name">ZAYN FF STORE</h1>
+      </div>
+      <a id="telegramLink" class="telegram-btn" href="https://t.me/+2bXadrzbBt85ZWI1" target="_blank" rel="noopener noreferrer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+        </svg>
+        <span>Telegram</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="statusBanner" class="status-banner"></div>
+
+    <div class="search-wrap">
+      <button id="searchBtn" class="search-icon-btn" type="button" aria-label="Search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
+      <input id="searchInput" class="search-input" type="search" placeholder="Search" autocomplete="off" />
+    </div>
+
+    <section id="productsGrid" class="products-grid">
+      <div class="state-box">
+        <div class="spinner"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Global Maintenance Overlay -->
+  <div id="maintenanceOverlay" class="maintenance-overlay" role="dialog" aria-modal="true">
+    <div class="maintenance-card">
+      <img id="maintLogo" src="https://files.catbox.moe/o9p9t2.png" alt="Logo" />
+      <h2 id="maintStoreName">ZAYN FF STORE</h2>
+      <p id="maintMessageText">This website is currently under maintenance. Please visit again later.</p>
+    </div>
+  </div>
+
+  <!-- Download Popup Modal -->
+  <div id="downloadModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <img id="modalImg" class="modal-img" src="" alt="" />
+        <div>
+          <h2 id="modalTitle" class="modal-title"></h2>
+          <p id="modalSub" class="modal-sub"></p>
+        </div>
+      </div>
+      <div id="modalError" class="modal-error"></div>
+      <div class="modal-actions">
+        <button id="modalActionBtn" class="btn-gold" type="button">Download</button>
+        <button id="modalCloseBtn" class="btn-secondary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      onValue,
+      set,
+      push,
+      onDisconnect,
+      runTransaction,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBOIzS0Pgd3gpwqKeoSLe4JKIllSUT8c8Q",
+      authDomain: "zayn-ff-store.firebaseapp.com",
+      databaseURL: "https://zayn-ff-store-default-rtdb.firebaseio.com",
+      projectId: "zayn-ff-store",
+      storageBucket: "zayn-ff-store.firebasestorage.app",
+      messagingSenderId: "196712139045",
+      appId: "1:196712139045:web:77335deaa5e7f7323e72cc",
+      measurementId: "G-8M39FFBKB0"
+    };
+
+    const DEFAULT_BRANDING = {
+      storeName: "ZAYN FF STORE",
+      logoUrl: "https://files.catbox.moe/o9p9t2.png",
+      telegramUrl: "https://t.me/+2bXadrzbBt85ZWI1"
+    };
+
+    const DEFAULT_MAINT_MSG = "This website is currently under maintenance. Please visit again later.";
+    const MIN_WAIT_MS = 90 * 1000;
+    const TOKEN_TTL_MS = 30 * 60 * 1000;
+    const EARLY_COMPLETION_ERROR = "Invalid callback token for this product.";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const els = {
+      storeLogo: document.getElementById("storeLogo"),
+      storeName: document.getElementById("storeName"),
+      telegramLink: document.getElementById("telegramLink"),
+      statusBanner: document.getElementById("statusBanner"),
+      searchInput: document.getElementById("searchInput"),
+      searchBtn: document.getElementById("searchBtn"),
+      productsGrid: document.getElementById("productsGrid"),
+      maintOverlay: document.getElementById("maintenanceOverlay"),
+      maintLogo: document.getElementById("maintLogo"),
+      maintStoreName: document.getElementById("maintStoreName"),
+      maintMessageText: document.getElementById("maintMessageText"),
+      modal: document.getElementById("downloadModal"),
+      modalImg: document.getElementById("modalImg"),
+      modalTitle: document.getElementById("modalTitle"),
+      modalSub: document.getElementById("modalSub"),
+      modalError: document.getElementById("modalError"),
+      modalCloseBtn: document.getElementById("modalCloseBtn"),
+      modalActionBtn: document.getElementById("modalActionBtn"),
+      toast: document.getElementById("toast")
+    };
+
+    let state = {
+      products: {},
+      branding: { ...DEFAULT_BRANDING },
+      maintenance: { global: false, message: DEFAULT_MAINT_MSG },
+      shortener: { apiKey: "" },
+      loaded: false
+    };
+
+    let toastTimer = null;
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.toast.classList.remove("show"), 3200);
+    }
+
+    function showBanner(msg) {
+      if (!msg) {
+        els.statusBanner.classList.remove("show");
+        els.statusBanner.textContent = "";
+        return;
+      }
+      els.statusBanner.textContent = msg;
+      els.statusBanner.classList.add("show");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeUrl(url, fallback = "#") {
+      try {
+        const parsed = new URL(url);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.href;
+      } catch (_) {}
+      return fallback;
+    }
+
+    // Connection state & presence
+    onValue(ref(db, ".info/connected"), (snap) => {
+      if (snap.val() === true) {
+        showBanner("");
+        const sessionRef = push(ref(db, "presence"));
+        onDisconnect(sessionRef).remove();
+        set(sessionRef, { online: true, lastSeen: serverTimestamp() }).catch(() => {});
+      } else {
+        showBanner("Connection lost. Reconnecting...");
+      }
+    });
+
+    if (!localStorage.getItem("zayn_ff_visited_v1")) {
+      runTransaction(ref(db, "analytics/totalUsers"), (current) => (current || 0) + 1)
+        .then(() => localStorage.setItem("zayn_ff_visited_v1", "1"))
+        .catch(() => {});
+    }
+
+    // Branding
+    onValue(ref(db, "settings/branding"), (snap) => {
+      const val = snap.val() || {};
+      state.branding = {
+        storeName: val.storeName || DEFAULT_BRANDING.storeName,
+        logoUrl: safeUrl(val.logoUrl, DEFAULT_BRANDING.logoUrl),
+        telegramUrl: safeUrl(val.telegramUrl, DEFAULT_BRANDING.telegramUrl)
+      };
+      document.title = state.branding.storeName;
+      els.storeName.textContent = state.branding.storeName;
+      els.storeLogo.src = state.branding.logoUrl;
+      els.telegramLink.href = state.branding.telegramUrl;
+      els.maintLogo.src = state.branding.logoUrl;
+      els.maintStoreName.textContent = state.branding.storeName;
+    });
+
+    // Global Maintenance
+    onValue(ref(db, "settings/maintenance"), (snap) => {
+      const val = snap.val() || {};
+      state.maintenance = {
+        global: Boolean(val.global),
+        message: val.message || DEFAULT_MAINT_MSG
+      };
+      els.maintMessageText.textContent = state.maintenance.message;
+      if (state.maintenance.global) {
+        els.maintOverlay.classList.add("open");
+        document.body.classList.add("maintenance-active");
+        closeModal();
+      } else {
+        els.maintOverlay.classList.remove("open");
+        document.body.classList.remove("maintenance-active");
+      }
+      if (state.loaded) renderProducts();
+    });
+
+    // Shortener API key (Global toggle removed; individual products control shortener)
+    onValue(ref(db, "settings/shortener"), (snap) => {
+      const val = snap.val() || {};
+      state.shortener = {
+        apiKey: String(val.apiKey || "").trim()
+      };
+    });
+
+    // Products
+    onValue(
+      ref(db, "products"),
+      (snap) => {
+        state.products = snap.val() || {};
+        state.loaded = true;
+        renderProducts();
+        checkCallbackToken();
+      },
+      (err) => {
+        state.loaded = true;
+        els.productsGrid.innerHTML = `<div class="state-box"><p style="color:#fca5a5;">${escapeHtml(err.message)}</p></div>`;
+      }
+    );
+
+    // Smart Search with Exact Match Priority + Partial + Sensible Fuzzy Match
+    function isFuzzyMatch(query, target) {
+      if (target.includes(query)) return true;
+      // Subsequence match for short queries (e.g., "1f" matching "ff" via shared chars or ordered letters)
+      let qi = 0;
+      for (let ti = 0; ti < target.length && qi < query.length; ti++) {
+        if (target[ti] === query[qi]) qi++;
+      }
+      if (qi === query.length) return true;
+      // Token-overlap for cases like "1f" vs "ff" (remove digits if alphanumeric)
+      const stripped = query.replace(/[0-9]+/g, "");
+      if (stripped.length >= 1 && target.includes(stripped)) return true;
+      return false;
+    }
+
+    function filterProducts(rawQuery) {
+      const q = rawQuery.trim().toLowerCase();
+      const all = Object.entries(state.products)
+        .filter(([, p]) => p && typeof p === "object" && p.name)
+        .sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+
+      if (!q) return all;
+
+      // Exact match priority
+      const exactMatches = all.filter(([, p]) => String(p.name).trim().toLowerCase() === q);
+      if (exactMatches.length > 0) return exactMatches;
+
+      // Starts-with & substring matches first, then fuzzy matches
+      const seen = new Set();
+      const startsWith = [];
+      const includes = [];
+      const fuzzy = [];
+
+      for (const entry of all) {
+        const [id, p] = entry;
+        const name = String(p.name).trim().toLowerCase();
+        const ver = String(p.version || "").trim().toLowerCase();
+        if (name.startsWith(q)) {
+          startsWith.push(entry);
+          seen.add(id);
+        } else if (name.includes(q) || ver.includes(q)) {
+          includes.push(entry);
+          seen.add(id);
+        } else if (isFuzzyMatch(q, name.replace(/\s+/g, ""))) {
+          fuzzy.push(entry);
+          seen.add(id);
+        }
+      }
+
+      return [...startsWith, ...includes, ...fuzzy];
+    }
+
+    function renderProducts() {
+      const entries = filterProducts(els.searchInput.value);
+
+      if (entries.length === 0) {
+        els.productsGrid.innerHTML = `<div class="state-box"><div class="state-title">No Apps Found</div></div>`;
+        return;
+      }
+
+      els.productsGrid.innerHTML = entries
+        .map(([id, p]) => {
+          const isMaint = state.maintenance.global || Boolean(p.maintenance);
+          const img = safeUrl(p.imageUrl, DEFAULT_BRANDING.logoUrl);
+          return `
+            <article class="card">
+              <div class="card-top">
+                <img class="card-img" src="${escapeHtml(img)}" alt="${escapeHtml(p.name)}" onerror="this.src='${DEFAULT_BRANDING.logoUrl}'" />
+                <div class="card-info">
+                  <h2 class="card-title">${escapeHtml(p.name)}</h2>
+                  <div class="card-meta">
+                    ${p.version ? `<span class="badge gold">v${escapeHtml(p.version)}</span>` : ""}
+                    ${p.size ? `<span class="badge">${escapeHtml(p.size)}</span>` : ""}
+                    ${isMaint ? `<span class="badge maint">Maintenance</span>` : ""}
+                  </div>
+                </div>
+              </div>
+              <button class="btn-download" type="button" data-id="${escapeHtml(id)}" ${isMaint ? "disabled" : ""}>
+                ${isMaint ? "Unavailable" : "Download"}
+              </button>
+            </article>
+          `;
+        })
+        .join("");
+
+      els.productsGrid.querySelectorAll(".btn-download[data-id]").forEach((btn) => {
+        btn.addEventListener("click", () => openDownloadModal(btn.dataset.id));
+      });
+    }
+
+    els.searchInput.addEventListener("input", renderProducts);
+    els.searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        renderProducts();
+      }
+    });
+    els.searchBtn.addEventListener("click", () => {
+      renderProducts();
+      els.searchInput.focus();
+    });
+
+    function closeModal() {
+      els.modal.classList.remove("open");
+      els.modalError.classList.remove("show");
+      els.modalError.textContent = "";
+      els.modalActionBtn.disabled = false;
+      els.modalActionBtn.textContent = "Download";
+      els.modalActionBtn.onclick = null;
+    }
+
+    els.modalCloseBtn.addEventListener("click", closeModal);
+    els.modal.addEventListener("click", (e) => {
+      if (e.target === els.modal) closeModal();
+    });
+
+    function recordDownloadClick(productId) {
+      runTransaction(ref(db, `products/${productId}/downloads`), (c) => (c || 0) + 1).catch(() => {});
+      runTransaction(ref(db, "analytics/totalDownloads"), (c) => (c || 0) + 1).catch(() => {});
+    }
+
+    function openDownloadModal(productId, errorMessage = "") {
+      if (state.maintenance.global) return;
+      const p = state.products[productId];
+      if (!p) {
+        showToast("Product not found.");
+        return;
+      }
+
+      if (p.maintenance) {
+        showToast(state.maintenance.message);
+        return;
+      }
+
+      const metaParts = [];
+      if (p.version) metaParts.push(`v${p.version}`);
+      if (p.size) metaParts.push(p.size);
+
+      els.modalImg.src = safeUrl(p.imageUrl, DEFAULT_BRANDING.logoUrl);
+      els.modalTitle.textContent = p.name;
+      els.modalSub.textContent = metaParts.join(" • ");
+      els.modal.classList.add("open");
+
+      if (errorMessage) {
+        els.modalError.textContent = errorMessage;
+        els.modalError.classList.add("show");
+      } else {
+        els.modalError.textContent = "";
+        els.modalError.classList.remove("show");
+      }
+
+      els.modalActionBtn.disabled = false;
+      els.modalActionBtn.textContent = "Download";
+      els.modalActionBtn.onclick = () => handleDownloadClick(productId);
+    }
+
+    async function handleDownloadClick(productId) {
+      const p = state.products[productId];
+      if (!p) return;
+
+      const dlUrl = safeUrl(p.downloadUrl, "");
+      if (!dlUrl) {
+        els.modalError.textContent = "Invalid download URL.";
+        els.modalError.classList.add("show");
+        return;
+      }
+
+      const useShortener = Boolean(p.shortener) && state.shortener.apiKey.length > 0;
+
+      // Individual Product Shortener OFF -> Direct download immediately
+      if (!useShortener) {
+        recordDownloadClick(productId);
+        window.open(dlUrl, "_blank", "noopener,noreferrer");
+        closeModal();
+        return;
+      }
+
+      // Individual Product Shortener ON -> Record timestamp silently & start VPLink immediately
+      els.modalActionBtn.disabled = true;
+      const token = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now());
+      const sessionData = {
+        productId,
+        token,
+        startedAt: Date.now(),
+        expiresAt: Date.now() + TOKEN_TTL_MS
+      };
+      localStorage.setItem(`zayn_vp_${productId}`, JSON.stringify(sessionData));
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      const callbackUrl = `${baseUrl}?pid=${encodeURIComponent(productId)}&token=${encodeURIComponent(token)}`;
+      const apiUrl = `https://vplink.in/api?api=${encodeURIComponent(state.shortener.apiKey)}&url=${encodeURIComponent(callbackUrl)}`;
+
+      try {
+        const res = await fetch(apiUrl);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && data.status === "success" && data.shortenedUrl) {
+          window.location.href = data.shortenedUrl;
+        } else {
+          throw new Error((data && data.message) || "Shortener error.");
+        }
+      } catch (err) {
+        localStorage.removeItem(`zayn_vp_${productId}`);
+        els.modalActionBtn.disabled = false;
+        els.modalError.textContent = err.message || "Shortener error.";
+        els.modalError.classList.add("show");
+      }
+    }
+
+    let callbackChecked = false;
+    function checkCallbackToken() {
+      if (callbackChecked) return;
+      const params = new URLSearchParams(window.location.search);
+      const pid = params.get("pid");
+      const token = params.get("token");
+      if (!pid && !token) return;
+      callbackChecked = true;
+
+      // Clean URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+
+      if (!pid || !token) {
+        showToast(EARLY_COMPLETION_ERROR);
+        return;
+      }
+
+      const raw = localStorage.getItem(`zayn_vp_${pid}`);
+      localStorage.removeItem(`zayn_vp_${pid}`);
+
+      if (!raw) {
+        openDownloadModal(pid, EARLY_COMPLETION_ERROR);
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed.productId !== pid || parsed.token !== token) {
+          openDownloadModal(pid, EARLY_COMPLETION_ERROR);
+          return;
+        }
+        if (Date.now() > parsed.expiresAt) {
+          openDownloadModal(pid, EARLY_COMPLETION_ERROR);
+          return;
+        }
+
+        // Hidden 90-second elapsed time check
+        const elapsed = Date.now() - Number(parsed.startedAt || 0);
+        if (elapsed < MIN_WAIT_MS) {
+          openDownloadModal(pid, EARLY_COMPLETION_ERROR);
+          return;
+        }
+
+        const p = state.products[pid];
+        const dlUrl = p ? safeUrl(p.downloadUrl, "") : "";
+        if (!dlUrl) {
+          openDownloadModal(pid, "Invalid download URL.");
+          return;
+        }
+
+        recordDownloadClick(pid);
+        window.open(dlUrl, "_blank", "noopener,noreferrer");
+      } catch (_) {
+        openDownloadModal(pid, EARLY_COMPLETION_ERROR);
+      }
+    }
+  </script>
+</body>
+</html>
