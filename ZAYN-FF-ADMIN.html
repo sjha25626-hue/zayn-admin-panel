@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #050507;
+      --bg-panel: rgba(15, 15, 22, 0.86);
+      --border: rgba(255, 255, 255, 0.08);
+      --red: #ff2e4c;
+      --red-glow: rgba(255, 46, 76, 0.28);
+      --gold: #f5c542;
+      --gold-glow: rgba(245, 197, 66, 0.24);
+      --text: #f5f5f7;
+      --muted: #9a9aa6;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --radius: 16px;
+      --sidebar-w: 246px;
+      --bottom-nav-h: 82px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-image:
+        radial-gradient(circle at 10% 10%, rgba(255, 46, 76, 0.12), transparent 34%),
+        radial-gradient(circle at 90% 90%, rgba(245, 197, 66, 0.09), transparent 34%);
+      background-attachment: fixed;
+    }
+
+    /* Login */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .auth-brand img {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 197, 66, 0.45);
+      object-fit: cover;
+    }
+
+    .auth-brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #fff, var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Forms */
+    .field { margin-bottom: 14px; }
+
+    .input, .textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.94rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .input:focus, .textarea:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(255, 46, 76, 0.16);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s, opacity 0.16s, box-shadow 0.16s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--red) 0%, #c81d38 100%);
+      color: #fff;
+      box-shadow: 0 4px 16px var(--red-glow);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold) 0%, #d49c1e 100%);
+      color: #111116;
+      box-shadow: 0 4px 16px var(--gold-glow);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .w-full { width: 100%; }
+
+    .error-msg {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .error-msg.show { display: block; }
+
+    /* Shell */
+    .app-shell {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .app-shell.visible { display: flex; }
+
+    /* Desktop Sidebar */
+    .sidebar {
+      display: none;
+      width: var(--sidebar-w);
+      background: rgba(10, 10, 14, 0.94);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 50;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 6px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .sidebar-brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgba(245, 197, 66, 0.4);
+    }
+
+    .sidebar-brand span {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--gold);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 13px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.89rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-item svg { flex-shrink: 0; }
+
+    .nav-item:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-item.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(255, 46, 76, 0.22), rgba(245, 197, 66, 0.14));
+      border-color: rgba(245, 197, 66, 0.48);
+      box-shadow: 0 4px 16px rgba(255, 46, 76, 0.16);
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      width: 100%;
+      padding: 16px 16px calc(var(--bottom-nav-h) + 28px);
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    @media (min-width: 960px) {
+      .sidebar { display: flex; }
+      .main-content {
+        margin-left: var(--sidebar-w);
+        padding: 24px 30px 40px;
+        max-width: none;
+      }
+      .bottom-nav { display: none !important; }
+    }
+
+    /* Mobile Bottom Navigation — Separate Premium Glass Boxes */
+    .bottom-nav {
+      position: fixed;
+      inset: auto 0 0 0;
+      height: var(--bottom-nav-h);
+      background: rgba(8, 8, 12, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      overflow-x: auto;
+      padding: 8px 10px;
+      gap: 8px;
+      z-index: 60;
+      scrollbar-width: none;
+    }
+
+    .bottom-nav::-webkit-scrollbar { display: none; }
+
+    .bnav-item {
+      flex: 0 0 auto;
+      min-width: 72px;
+      height: 58px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 8px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(10px);
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .bnav-item svg {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    .bnav-item.active {
+      color: var(--gold);
+      background: linear-gradient(135deg, rgba(255, 46, 76, 0.24), rgba(245, 197, 66, 0.16));
+      border-color: rgba(245, 197, 66, 0.55);
+      box-shadow: 0 0 16px rgba(245, 197, 66, 0.18);
+      transform: translateY(-1px);
+    }
+
+    /* Sections */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(12px);
+    }
+
+    .panel h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--gold);
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 720px) {
+      .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (min-width: 1100px) {
+      .stats-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+
+    .stat-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .stat-val {
+      font-size: 1.48rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-val.gold { color: var(--gold); }
+    .stat-val.red { color: var(--red); }
+    .stat-val.green { color: var(--success); }
+
+    /* Toggle */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toggle-row:last-child { border-bottom: none; }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #2b2b36;
+      border-radius: 99px;
+      transition: 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    input:checked + .slider {
+      background: var(--red);
+      box-shadow: 0 0 12px var(--red-glow);
+    }
+
+    input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    /* Tables & Rows */
+    .table-wrap { width: 100%; overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .prod-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.02);
+      margin-bottom: 10px;
+    }
+
+    .prod-row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .prod-row-left img {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #14141d;
+      flex-shrink: 0;
+    }
+
+    .prod-row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preview-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid rgba(245, 197, 66, 0.4);
+      margin-bottom: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      background: #181822;
+      color: var(--text);
+      border: 1px solid rgba(245, 197, 66, 0.35);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(-20px);
+      transition: all 0.24s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Auth -->
+  <div id="authScreen" class="auth-screen">
+    <form id="loginForm" class="auth-card">
+      <div class="auth-brand">
+        <img id="authLogo" src="https://files.catbox.moe/o9p9t2.png" alt="Logo" />
+        <h1>Admin Login</h1>
+      </div>
+      <div id="loginError" class="error-msg"></div>
+      <div class="field">
+        <input id="loginEmail" class="input" type="email" required placeholder="Enter Email" autocomplete="username" />
+      </div>
+      <div class="field">
+        <input id="loginPassword" class="input" type="password" required placeholder="Enter Password" autocomplete="current-password" />
+      </div>
+      <button id="loginBtn" class="btn btn-primary w-full" type="submit">Sign In</button>
+    </form>
+  </div>
+
+  <!-- Admin Shell -->
+  <div id="appShell" class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img id="sideLogo" src="https://files.catbox.moe/o9p9t2.png" alt="Logo" />
+        <span id="sideName">ZAYN FF APP STORE</span>
+      </div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-tab="dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="add">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <span>Add Product</span>
+        </button>
+        <button class="nav-item" type="button" onclick="window.open('https://catbox.moe/', '_blank')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>Create Link</span>
+        </button>
+        <button class="nav-item" data-tab="manage">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          <span>Manage Products</span>
+        </button>
+        <button class="nav-item" data-tab="maintenance">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <span>Maintenance</span>
+        </button>
+        <button class="nav-item" data-tab="shortener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>Shortener</span>
+        </button>
+        <button class="nav-item" data-tab="analytics">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Analytics</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+      <button id="logoutBtnSide" class="btn btn-danger w-full" type="button">Logout</button>
+    </aside>
+
+    <main class="main-content">
+      <div class="topbar">
+        <h2 id="pageTitle">Dashboard</h2>
+        <button id="logoutBtnTop" class="btn btn-danger" type="button">Logout</button>
+      </div>
+
+      <!-- Dashboard -->
+      <section id="tab-dashboard" class="section active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Products</div>
+            <div id="statProducts" class="stat-val gold">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Users</div>
+            <div id="statUsers" class="stat-val">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active Users</div>
+            <div id="statActive" class="stat-val green">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Download Clicks</div>
+            <div id="statDownloads" class="stat-val red">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Maintenance</div>
+            <div id="statMaint" class="stat-val" style="font-size:1.15rem;">OFF</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Product Clicks</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Product</th><th>Version</th><th>Clicks</th></tr>
+              </thead>
+              <tbody id="dashDownloadsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Add Product -->
+      <section id="tab-add" class="section">
+        <div class="panel">
+          <h3 id="productFormTitle">Add Product</h3>
+          <form id="productForm">
+            <input type="hidden" id="editProductId" value="" />
+            <div class="field">
+              <input id="prodName" class="input" type="text" required placeholder="Enter Product Name" />
+            </div>
+            <div class="field">
+              <input id="prodImage" class="input" type="url" required placeholder="Enter Your Logo URL" />
+            </div>
+            <div class="field">
+              <input id="prodVersion" class="input" type="text" required placeholder="Enter Version" />
+            </div>
+            <div class="field">
+              <input id="prodSize" class="input" type="text" required placeholder="Enter File Size" />
+            </div>
+            <div class="field">
+              <input id="prodDownload" class="input" type="url" required placeholder="Enter Download URL" />
+            </div>
+            <div class="toggle-row">
+              <span>Product Shortener</span>
+              <label class="switch"><input id="prodShortener" type="checkbox" /><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row" style="margin-bottom:16px;">
+              <span>Product Maintenance</span>
+              <label class="switch"><input id="prodMaintenance" type="checkbox" /><span class="slider"></span></label>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button id="saveProductBtn" class="btn btn-primary" type="submit">Save Product</button>
+              <button id="cancelEditBtn" class="btn btn-ghost" type="button" style="display:none;">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Manage Products -->
+      <section id="tab-manage" class="section">
+        <div class="panel">
+          <h3>Manage Products</h3>
+          <div id="manageList"></div>
+        </div>
+      </section>
+
+      <!-- Maintenance -->
+      <section id="tab-maintenance" class="section">
+        <div class="panel">
+          <h3>Global Maintenance</h3>
+          <div class="toggle-row">
+            <span>Global Maintenance</span>
+            <label class="switch"><input id="globalMaintToggle" type="checkbox" /><span class="slider"></span></label>
+          </div>
+          <div class="field" style="margin-top:14px;">
+            <textarea id="maintMessage" class="textarea" placeholder="Enter Maintenance Message"></textarea>
+          </div>
+          <button id="saveMaintBtn" class="btn btn-gold" type="button">Save</button>
+        </div>
+        <div class="panel">
+          <h3>Product Maintenance</h3>
+          <div id="maintProductsList"></div>
+        </div>
+      </section>
+
+      <!-- Shortener (Individual Only) -->
+      <section id="tab-shortener" class="section">
+        <div class="panel">
+          <h3>VPLink API Key</h3>
+          <div class="field">
+            <input id="vplinkApiKey" class="input" type="text" placeholder="Enter VPLink API Key" autocomplete="off" />
+          </div>
+          <button id="saveShortBtn" class="btn btn-gold" type="button">Save</button>
+        </div>
+        <div class="panel">
+          <h3>Product Shortener</h3>
+          <div id="shortProductsList"></div>
+        </div>
+      </section>
+
+      <!-- Analytics -->
+      <section id="tab-analytics" class="section">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Products</div>
+            <div id="anProducts" class="stat-val gold">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Users</div>
+            <div id="anUsers" class="stat-val">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active Users</div>
+            <div id="anActive" class="stat-val green">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Download Clicks</div>
+            <div id="anDownloads" class="stat-val red">0</div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Product Clicks</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Product</th><th>Version</th><th>Size</th><th>Clicks</th></tr>
+              </thead>
+              <tbody id="anTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section id="tab-settings" class="section">
+        <div class="panel">
+          <h3>Settings</h3>
+          <img id="previewLogo" class="preview-logo" src="https://files.catbox.moe/o9p9t2.png" alt="Logo" />
+          <div class="field">
+            <input id="brandNameInput" class="input" type="text" placeholder="Enter Store Name" />
+          </div>
+          <div class="field">
+            <input id="brandLogoInput" class="input" type="url" placeholder="Enter Your Logo URL" />
+          </div>
+          <div class="field">
+            <input id="brandTelegramInput" class="input" type="url" placeholder="Enter Telegram URL" />
+          </div>
+          <button id="saveBrandBtn" class="btn btn-gold" type="button">Save</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="bnav-item active" data-tab="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="bnav-item" data-tab="add">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Add Product</span>
+      </button>
+      <button class="bnav-item" type="button" onclick="window.open('https://catbox.moe/', '_blank')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span>Create Link</span>
+      </button>
+      <button class="bnav-item" data-tab="manage">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        <span>Manage</span>
+      </button>
+      <button class="bnav-item" data-tab="maintenance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        <span>Maintenance</span>
+      </button>
+      <button class="bnav-item" data-tab="shortener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span>Shortener</span>
+      </button>
+      <button class="bnav-item" data-tab="analytics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Analytics</span>
+      </button>
+      <button class="bnav-item" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      setPersistence,
+      browserLocalPersistence,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      onValue,
+      set,
+      push,
+      update,
+      remove
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBOIzS0Pgd3gpwqKeoSLe4JKIllSUT8c8Q",
+      authDomain: "zayn-ff-store.firebaseapp.com",
+      databaseURL: "https://zayn-ff-store-default-rtdb.firebaseio.com",
+      projectId: "zayn-ff-store",
+      storageBucket: "zayn-ff-store.firebasestorage.app",
+      messagingSenderId: "196712139045",
+      appId: "1:196712139045:web:77335deaa5e7f7323e72cc",
+      measurementId: "G-8M39FFBKB0"
+    };
+
+    const ADMIN_UID = "uiYqVTNNHqVzoDCQ0HR0TDf67V52";
+    const DEFAULT_BRANDING = {
+      storeName: "ZAYN FF APP STORE",
+      logoUrl: "https://files.catbox.moe/o9p9t2.png",
+      telegramUrl: "https://t.me/+2bXadrzbBt85ZWI1"
+    };
+    const DEFAULT_MAINT_MSG = "This website is currently under maintenance. Please visit again later.";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    let state = {
+      products: {},
+      analytics: { totalUsers: 0, totalDownloads: 0 },
+      activeUsers: 0,
+      maintenance: { global: false, message: DEFAULT_MAINT_MSG },
+      shortener: { apiKey: "" },
+      branding: { ...DEFAULT_BRANDING }
+    };
+
+    let listenersStarted = false;
+    let toastTimer = null;
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    const titles = {
+      dashboard: "Dashboard",
+      add: "Add Product",
+      manage: "Manage Products",
+      maintenance: "Maintenance",
+      shortener: "Shortener",
+      analytics: "Analytics",
+      settings: "Settings"
+    };
+
+    function switchTab(tab) {
+      document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+      document.getElementById(`tab-${tab}`).classList.add("active");
+      document.getElementById("pageTitle").textContent = titles[tab] || "Admin";
+      document.querySelectorAll(".nav-item, .bnav-item").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+    }
+
+    document.querySelectorAll("[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("loginError");
+      const btn = document.getElementById("loginBtn");
+      errBox.classList.remove("show");
+      btn.disabled = true;
+
+      try {
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        if (cred.user.uid !== ADMIN_UID) {
+          await signOut(auth);
+          throw new Error("Unauthorized UID.");
+        }
+      } catch (err) {
+        errBox.textContent = err.message || "Login failed.";
+        errBox.classList.add("show");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    const handleLogout = async () => {
+      await signOut(auth);
+      toast("Logged out.");
+    };
+    document.getElementById("logoutBtnSide").addEventListener("click", handleLogout);
+    document.getElementById("logoutBtnTop").addEventListener("click", handleLogout);
+
+    onAuthStateChanged(auth, (user) => {
+      const authScreen = document.getElementById("authScreen");
+      const appShell = document.getElementById("appShell");
+
+      if (user && user.uid === ADMIN_UID) {
+        authScreen.style.display = "none";
+        appShell.classList.add("visible");
+        if (!listenersStarted) {
+          listenersStarted = true;
+          initRealtimeListeners();
+        }
+      } else {
+        authScreen.style.display = "flex";
+        appShell.classList.remove("visible");
+      }
+    });
+
+    function initRealtimeListeners() {
+      onValue(ref(db, "products"), (snap) => {
+        state.products = snap.val() || {};
+        renderAll();
+      }, (err) => toast(err.message));
+
+      onValue(ref(db, "analytics"), (snap) => {
+        const val = snap.val() || {};
+        state.analytics = {
+          totalUsers: Number(val.totalUsers || 0),
+          totalDownloads: Number(val.totalDownloads || 0)
+        };
+        renderStats();
+      });
+
+      onValue(ref(db, "presence"), (snap) => {
+        const val = snap.val() || {};
+        state.activeUsers = Object.keys(val).length;
+        renderStats();
+      });
+
+      onValue(ref(db, "settings/maintenance"), (snap) => {
+        const val = snap.val() || {};
+        state.maintenance = {
+          global: Boolean(val.global),
+          message: val.message || DEFAULT_MAINT_MSG
+        };
+        document.getElementById("globalMaintToggle").checked = state.maintenance.global;
+        document.getElementById("maintMessage").value = state.maintenance.message;
+        renderStats();
+      });
+
+      onValue(ref(db, "settings/shortener"), (snap) => {
+        const val = snap.val() || {};
+        state.shortener = { apiKey: String(val.apiKey || "") };
+        document.getElementById("vplinkApiKey").value = state.shortener.apiKey;
+      });
+
+      onValue(ref(db, "settings/branding"), (snap) => {
+        const val = snap.val() || {};
+        state.branding = {
+          storeName: val.storeName || DEFAULT_BRANDING.storeName,
+          logoUrl: val.logoUrl || DEFAULT_BRANDING.logoUrl,
+          telegramUrl: val.telegramUrl || DEFAULT_BRANDING.telegramUrl
+        };
+        document.getElementById("sideName").textContent = state.branding.storeName;
+        document.getElementById("sideLogo").src = state.branding.logoUrl;
+        document.getElementById("authLogo").src = state.branding.logoUrl;
+        document.getElementById("previewLogo").src = state.branding.logoUrl;
+        document.getElementById("brandNameInput").value = state.branding.storeName;
+        document.getElementById("brandLogoInput").value = state.branding.logoUrl;
+        document.getElementById("brandTelegramInput").value = state.branding.telegramUrl;
+      });
+    }
+
+    function renderStats() {
+      const prodCount = Object.keys(state.products).length;
+      document.getElementById("statProducts").textContent = prodCount;
+      document.getElementById("statUsers").textContent = state.analytics.totalUsers;
+      document.getElementById("statActive").textContent = state.activeUsers;
+      document.getElementById("statDownloads").textContent = state.analytics.totalDownloads;
+
+      const sm = document.getElementById("statMaint");
+      sm.textContent = state.maintenance.global ? "ON" : "OFF";
+      sm.className = "stat-val " + (state.maintenance.global ? "red" : "green");
+
+      document.getElementById("anProducts").textContent = prodCount;
+      document.getElementById("anUsers").textContent = state.analytics.totalUsers;
+      document.getElementById("anActive").textContent = state.activeUsers;
+      document.getElementById("anDownloads").textContent = state.analytics.totalDownloads;
+    }
+
+    function renderAll() {
+      renderStats();
+      const entries = Object.entries(state.products).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+
+      const dashBody = document.getElementById("dashDownloadsBody");
+      const anBody = document.getElementById("anTableBody");
+      if (entries.length === 0) {
+        dashBody.innerHTML = `<tr><td colspan="3" style="color:var(--muted);">No Apps Found</td></tr>`;
+        anBody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">No Apps Found</td></tr>`;
+      } else {
+        dashBody.innerHTML = entries.map(([, p]) => `
+          <tr>
+            <td>${escapeHtml(p.name)}</td>
+            <td>v${escapeHtml(p.version || "1.0")}</td>
+            <td>${Number(p.downloads || 0)}</td>
+          </tr>
+        `).join("");
+        anBody.innerHTML = entries.map(([, p]) => `
+          <tr>
+            <td>${escapeHtml(p.name)}</td>
+            <td>v${escapeHtml(p.version || "1.0")}</td>
+            <td>${escapeHtml(p.size || "N/A")}</td>
+            <td>${Number(p.downloads || 0)}</td>
+          </tr>
+        `).join("");
+      }
+
+      const manageList = document.getElementById("manageList");
+      manageList.innerHTML = entries.length === 0
+        ? `<p style="color:var(--muted);">No Apps Found</p>`
+        : entries.map(([id, p]) => `
+          <div class="prod-row">
+            <div class="prod-row-left">
+              <img src="${escapeHtml(p.imageUrl || DEFAULT_BRANDING.logoUrl)}" alt="" onerror="this.src='${DEFAULT_BRANDING.logoUrl}'" />
+              <div style="min-width:0;">
+                <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(p.name)}</div>
+                <div style="font-size:0.8rem; color:var(--muted);">v${escapeHtml(p.version || "1.0")} • ${escapeHtml(p.size || "N/A")} • ${Number(p.downloads || 0)} clicks</div>
+              </div>
+            </div>
+            <div class="prod-row-actions">
+              <button class="btn btn-ghost" type="button" data-edit="${escapeHtml(id)}">Edit</button>
+              <button class="btn btn-danger" type="button" data-del="${escapeHtml(id)}">Delete</button>
+            </div>
+          </div>
+        `).join("");
+
+      manageList.querySelectorAll("[data-edit]").forEach((btn) => {
+        btn.addEventListener("click", () => startEditProduct(btn.dataset.edit));
+      });
+      manageList.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("Delete this product?")) return;
+          try {
+            await remove(ref(db, `products/${btn.dataset.del}`));
+            toast("Deleted.");
+          } catch (err) {
+            toast(err.message);
+          }
+        });
+      });
+
+      const maintList = document.getElementById("maintProductsList");
+      maintList.innerHTML = entries.length === 0
+        ? `<p style="color:var(--muted);">No Apps Found</p>`
+        : entries.map(([id, p]) => `
+          <div class="toggle-row">
+            <span>${escapeHtml(p.name)}</span>
+            <label class="switch">
+              <input type="checkbox" data-maint-id="${escapeHtml(id)}" ${p.maintenance ? "checked" : ""} />
+              <span class="slider"></span>
+            </label>
+          </div>
+        `).join("");
+
+      maintList.querySelectorAll("[data-maint-id]").forEach((chk) => {
+        chk.addEventListener("change", async () => {
+          try {
+            await update(ref(db, `products/${chk.dataset.maintId}`), { maintenance: chk.checked, updatedAt: Date.now() });
+            toast("Updated.");
+          } catch (err) {
+            toast(err.message);
+          }
+        });
+      });
+
+      const shortList = document.getElementById("shortProductsList");
+      shortList.innerHTML = entries.length === 0
+        ? `<p style="color:var(--muted);">No Apps Found</p>`
+        : entries.map(([id, p]) => `
+          <div class="toggle-row">
+            <span>${escapeHtml(p.name)}</span>
+            <label class="switch">
+              <input type="checkbox" data-short-id="${escapeHtml(id)}" ${p.shortener ? "checked" : ""} />
+              <span class="slider"></span>
+            </label>
+          </div>
+        `).join("");
+
+      shortList.querySelectorAll("[data-short-id]").forEach((chk) => {
+        chk.addEventListener("change", async () => {
+          try {
+            await update(ref(db, `products/${chk.dataset.shortId}`), { shortener: chk.checked, updatedAt: Date.now() });
+            toast("Updated.");
+          } catch (err) {
+            toast(err.message);
+          }
+        });
+      });
+    }
+
+    function resetProductForm() {
+      document.getElementById("productForm").reset();
+      document.getElementById("editProductId").value = "";
+      document.getElementById("productFormTitle").textContent = "Add Product";
+      document.getElementById("saveProductBtn").textContent = "Save Product";
+      document.getElementById("cancelEditBtn").style.display = "none";
+    }
+
+    function startEditProduct(id) {
+      const p = state.products[id];
+      if (!p) return;
+      document.getElementById("editProductId").value = id;
+      document.getElementById("prodName").value = p.name || "";
+      document.getElementById("prodImage").value = p.imageUrl || "";
+      document.getElementById("prodVersion").value = p.version || "";
+      document.getElementById("prodSize").value = p.size || "";
+      document.getElementById("prodDownload").value = p.downloadUrl || "";
+      document.getElementById("prodShortener").checked = Boolean(p.shortener);
+      document.getElementById("prodMaintenance").checked = Boolean(p.maintenance);
+      document.getElementById("productFormTitle").textContent = "Edit Product";
+      document.getElementById("saveProductBtn").textContent = "Update Product";
+      document.getElementById("cancelEditBtn").style.display = "inline-flex";
+      switchTab("add");
+    }
+
+    document.getElementById("cancelEditBtn").addEventListener("click", resetProductForm);
+
+    document.getElementById("productForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("editProductId").value;
+      const payload = {
+        name: document.getElementById("prodName").value.trim(),
+        imageUrl: document.getElementById("prodImage").value.trim(),
+        version: document.getElementById("prodVersion").value.trim(),
+        size: document.getElementById("prodSize").value.trim(),
+        downloadUrl: document.getElementById("prodDownload").value.trim(),
+        shortener: document.getElementById("prodShortener").checked,
+        maintenance: document.getElementById("prodMaintenance").checked,
+        updatedAt: Date.now()
+      };
+
+      try {
+        if (id) {
+          await update(ref(db, `products/${id}`), payload);
+          toast("Updated.");
+        } else {
+          payload.downloads = 0;
+          payload.createdAt = Date.now();
+          await push(ref(db, "products"), payload);
+          toast("Added.");
+        }
+        resetProductForm();
+        switchTab("manage");
+      } catch (err) {
+        toast(err.message);
+      }
+    });
+
+    document.getElementById("saveMaintBtn").addEventListener("click", async () => {
+      try {
+        await set(ref(db, "settings/maintenance"), {
+          global: document.getElementById("globalMaintToggle").checked,
+          message: document.getElementById("maintMessage").value.trim() || DEFAULT_MAINT_MSG
+        });
+        toast("Saved.");
+      } catch (err) {
+        toast(err.message);
+      }
+    });
+
+    document.getElementById("saveShortBtn").addEventListener("click", async () => {
+      try {
+        await set(ref(db, "settings/shortener"), {
+          apiKey: document.getElementById("vplinkApiKey").value.trim()
+        });
+        toast("Saved.");
+      } catch (err) {
+        toast(err.message);
+      }
+    });
+
+    document.getElementById("saveBrandBtn").addEventListener("click", async () => {
+      try {
+        const logoUrl = document.getElementById("brandLogoInput").value.trim() || DEFAULT_BRANDING.logoUrl;
+        await set(ref(db, "settings/branding"), {
+          storeName: document.getElementById("brandNameInput").value.trim() || DEFAULT_BRANDING.storeName,
+          logoUrl,
+          telegramUrl: document.getElementById("brandTelegramInput").value.trim() || DEFAULT_BRANDING.telegramUrl
+        });
+        document.getElementById("previewLogo").src = logoUrl;
+        toast("Saved.");
+      } catch (err) {
+        toast(err.message);
+      }
+    });
+  </script>
+</body>
+</html>
