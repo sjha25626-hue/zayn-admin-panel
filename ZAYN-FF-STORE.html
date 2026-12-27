@@ -510,7 +510,7 @@
       border: 1px solid rgba(239, 68, 68, 0.5);
       background: rgba(239, 68, 68, 0.14);
       color: #fca5a5;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 700;
       text-align: center;
       line-height: 1.5;
@@ -682,7 +682,7 @@
     const DEFAULT_MAINT_MSG = "This website is currently under maintenance. Please visit again later.";
     const MIN_SHORTENER_SECONDS = 90;
     const MIN_WAIT_MS = MIN_SHORTENER_SECONDS * 1000;
-    const TOKEN_TTL_MS = 30 * 60 * 1000;
+    const TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour expiry so slow shortener visits never expire wrongly
     const BYPASS_COOLDOWN_MS = 60 * 1000;
 
     const BYPASS_ERROR_MSG = "FUCK YOU 🖕\nBYPASS DETECTED";
@@ -774,6 +774,30 @@
       return until - Date.now();
     }
 
+    // Parse URL callback safely (supports both ?vp=pid~token and ?pid=...&token=...)
+    function parseCallbackParams() {
+      const params = new URLSearchParams(window.location.search);
+      const vp = (params.get("vp") || "").trim();
+      if (vp && vp.includes("~")) {
+        const parts = vp.split("~");
+        return {
+          pid: decodeURIComponent(parts[0] || "").trim(),
+          token: decodeURIComponent(parts.slice(1).join("~") || "").trim(),
+          hasCallback: true
+        };
+      }
+      const pid = (params.get("pid") || "").trim();
+      const token = (params.get("token") || "").trim();
+      return {
+        pid,
+        token,
+        hasCallback: Boolean(pid || token || vp)
+      };
+    }
+
+    // Capture callback IMMEDIATELY before any async Firebase call
+    const initialCallback = parseCallbackParams();
+
     // Connection state & presence
     onValue(ref(db, ".info/connected"), (snap) => {
       if (snap.val() === true) {
@@ -827,7 +851,7 @@
       if (state.loaded) renderProducts();
     });
 
-    // Shortener API key (Global toggle removed; individual products control shortener)
+    // Shortener API key
     onValue(ref(db, "settings/shortener"), (snap) => {
       const val = snap.val() || {};
       state.shortener = {
@@ -842,7 +866,9 @@
         state.products = snap.val() || {};
         state.loaded = true;
         renderProducts();
-        checkCallbackToken();
+        if (initialCallback.hasCallback) {
+          processCallbackOnce();
+        }
       },
       (err) => {
         state.loaded = true;
@@ -967,7 +993,8 @@
       if (state.maintenance.global) return;
       const p = state.products[productId];
       if (!p) {
-        showToast("Product not found.");
+        if (errorMessage) showToast(errorMessage);
+        else showToast("Product not found.");
         return;
       }
 
@@ -1004,9 +1031,9 @@
 
     function generateToken() {
       if (window.crypto && typeof window.crypto.randomUUID === "function") {
-        return window.crypto.randomUUID();
+        return window.crypto.randomUUID().replace(/-/g, "");
       }
-      return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+      return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
     }
 
     async function handleDownloadClick(productId) {
@@ -1030,14 +1057,14 @@
         return;
       }
 
-      // Check bypass cooldown before starting new attempt
+      // Active bypass cooldown check
       if (getCooldownRemaining(productId) > 0) {
         els.modalError.textContent = BYPASS_ERROR_MSG;
         els.modalError.classList.add("show");
         return;
       }
 
-      // Shortener ON -> Save pending session + exact original timestamp & open VPLink
+      // Save pending attempt before redirect
       els.modalActionBtn.disabled = true;
       const token = generateToken();
       const sessionData = {
@@ -1050,8 +1077,9 @@
 
       localStorage.setItem(pendingKey(productId), JSON.stringify(sessionData));
 
+      // Single compact ?vp= parameter prevents shorteners from stripping second '&' param
       const baseUrl = `${window.location.origin}${window.location.pathname}`;
-      const callbackUrl = `${baseUrl}?pid=${encodeURIComponent(productId)}&token=${encodeURIComponent(token)}`;
+      const callbackUrl = `${baseUrl}?vp=${encodeURIComponent(productId)}~${encodeURIComponent(token)}`;
       const apiUrl = `https://vplink.in/api?api=${encodeURIComponent(state.shortener.apiKey)}&url=${encodeURIComponent(callbackUrl)}`;
 
       try {
@@ -1071,17 +1099,14 @@
       }
     }
 
-    let callbackChecked = false;
-    function checkCallbackToken() {
-      if (callbackChecked) return;
-      const params = new URLSearchParams(window.location.search);
-      const pid = (params.get("pid") || "").trim();
-      const token = (params.get("token") || "").trim();
+    let callbackProcessed = false;
+    function processCallbackOnce() {
+      if (callbackProcessed) return;
+      callbackProcessed = true;
 
-      if (!pid && !token) return;
-      callbackChecked = true;
+      const { pid, token } = initialCallback;
 
-      // Clean URL immediately so refresh cannot replay callback
+      // Clean URL only after initial callback has been read into memory
       window.history.replaceState({}, document.title, window.location.pathname);
 
       if (!pid || !token) {
@@ -1089,9 +1114,8 @@
         return;
       }
 
-      const raw = localStorage.getItem(pendingKey(pid));
-      // Consume pending token immediately (prevents replay / reuse)
-      localStorage.removeItem(pendingKey(pid));
+      const key = pendingKey(pid);
+      const raw = localStorage.getItem(key);
 
       if (!raw) {
         openDownloadModal(pid, INVALID_TOKEN_MSG);
@@ -1102,10 +1126,12 @@
       try {
         parsed = JSON.parse(raw);
       } catch (_) {
+        localStorage.removeItem(key);
         openDownloadModal(pid, INVALID_TOKEN_MSG);
         return;
       }
 
+      // Token identity / replay validation
       if (
         !parsed ||
         parsed.used === true ||
@@ -1117,21 +1143,26 @@
         return;
       }
 
+      // Expiry check
       if (Date.now() > Number(parsed.expiresAt || 0)) {
+        localStorage.removeItem(key);
         openDownloadModal(pid, INVALID_TOKEN_MSG);
         return;
       }
 
-      // Check real elapsed time from original Download click
+      // Consume token now (single-use guaranteed)
+      parsed.used = true;
+      localStorage.removeItem(key);
+
+      // Elapsed time check (Bypass Detection)
       const elapsedMs = Date.now() - parsed.startedAt;
       if (elapsedMs < MIN_WAIT_MS) {
-        // Bypass detected -> block download + record cooldown + show exact error
         localStorage.setItem(cooldownKey(pid), String(Date.now() + BYPASS_COOLDOWN_MS));
         openDownloadModal(pid, BYPASS_ERROR_MSG);
         return;
       }
 
-      // Valid completion after >= 90 seconds -> open product's original download URL directly
+      // Valid completion >= 90s -> open original product URL immediately
       const p = state.products[pid];
       const dlUrl = p ? safeUrl(p.downloadUrl, "") : "";
       if (!dlUrl) {
