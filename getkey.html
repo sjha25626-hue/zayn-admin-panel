@@ -123,14 +123,16 @@ navigator.hardwareConcurrency||0
 ].join("|");
 }
 
-function getCallbackToken(){
+// Capture callback token & referrer immediately on page load
+const initialCallbackToken=(()=>{
 const params=new URLSearchParams(window.location.search);
 const urlToken=params.get("token")||"";
 if(/^TK_[A-F0-9]{16}$/i.test(urlToken)){
 return urlToken.toUpperCase();
 }
 return "";
-}
+})();
+const initialReferrer=String(document.referrer||"").toLowerCase();
 
 let cfg={
 appName:"ZAYN FF",logoUrl:DEFAULT_LOGO_URL,
@@ -140,7 +142,7 @@ cooldownDuration:2,cooldownDurationUnit:"hours",
 vplinkApiToken:"",colors:{}
 };
 
-let userState=null,cfgReady=false,userReady=false,processingToken=false;
+let userState=null,cfgReady=false,userReady=false,processingToken=false,callbackHandled=false;
 let renderedLogoSource=DEFAULT_LOGO_URL;
 const resolvedLogoCache=new Map();
 
@@ -289,7 +291,15 @@ renderState();
 });
 
 async function renderState(){
-if(!cfgReady||!userReady)return;
+if(!cfgReady||!userReady||processingToken)return;
+
+// 1. Always process incoming callback token first if present
+if(initialCallbackToken&&!callbackHandled){
+callbackHandled=true;
+await verifyAndIssueKey(initialCallbackToken);
+return;
+}
+
 const claimedAt=Number(userState?.claimedAt||0);
 const cooldownMs=calcDurationMs(cfg.cooldownDuration,cfg.cooldownDurationUnit);
 const remainingMs=claimedAt+cooldownMs-Date.now();
@@ -314,19 +324,12 @@ return;
 }
 
 document.getElementById("btnTelegram").classList.remove("hidden");
-
-const token=getCallbackToken();
-if(token&&!processingToken){
-await verifyAndIssueKey(token);
-return;
-}
-
 hideAllViews();
 document.getElementById("viewGenerate").classList.remove("hidden");
 }
 
 setInterval(()=>{
-if(cfgReady&&userReady)renderState();
+if(cfgReady&&userReady&&!processingToken)renderState();
 },1000);
 
 /* GENERATE */
@@ -353,13 +356,13 @@ const createdAt=Date.now();
 const expiresAt=createdAt+TOKEN_EXPIRY_SECONDS*1000;
 const deviceSig=getDeviceSignature();
 
-/* SAVE PENDING TOKEN & TAB NONCE IN localStorage (SURVIVES VPLINK REDIRECTS ON MOBILE) */
+/* SAVE PENDING TOKEN & TAB NONCE IN localStorage (SURVIVES MOBILE REDIRECTS) */
 localStorage.setItem(PENDING_TOKEN_KEY,token);
 localStorage.setItem(PENDING_CREATED_AT_KEY,String(createdAt));
 localStorage.setItem(PENDING_SHORTENER_KEY,requiresShortener?"true":"false");
 localStorage.setItem(PENDING_TAB_NONCE_KEY,tabNonce);
 
-/* SAVE TOKEN IN FIREBASE WITH SERVER-SIDE STATE */
+/* SAVE TOKEN IN FIREBASE */
 await set(ref(db,"gateTokens/"+token),{
 visitorId,
 createdAt,
@@ -409,7 +412,6 @@ btn.disabled=false;
 async function verifyAndIssueKey(token){
 if(processingToken)return;
 processingToken=true;
-const incomingReferrer=String(document.referrer||"").toLowerCase();
 window.history.replaceState({},document.title,window.location.pathname);
 showStatus("Verifying...",true);
 
@@ -435,8 +437,7 @@ const createdAt=Number(tVal.createdAt||0);
 const expiresAt=Number(tVal.expiresAt||(createdAt+TOKEN_EXPIRY_SECONDS*1000));
 const now=Date.now();
 
-/* CHECK: Must have redirected through VPLink, same browser/device, and within 10-minute expiry */
-const isBypassedRef=(incomingReferrer.includes("telegram")||incomingReferrer.includes("t.me")||incomingReferrer.includes("bypass"));
+const isBypassedRef=(initialReferrer.includes("telegram")||initialReferrer.includes("t.me")||initialReferrer.includes("bypass"));
 const isSameBrowserValid=(!tVal.tabNonce||localTabNonce===tVal.tabNonce);
 
 if(!createdAt||now>expiresAt||tVal.status!=="redirected"||isBypassedRef||!isSameBrowserValid){
@@ -471,7 +472,7 @@ const durationUnit=cfg.durationUnit||"hours";
 const durationMs=calcDurationMs(duration,durationUnit);
 const deviceLimit=Math.max(1,Number(cfg.deviceLimit)||1);
 
-/* SAVE LICENSE AND COOLDOWN */
+/* SAVE LICENSE AND CLEAR ANY OLD BLOCK */
 await Promise.all([
 set(ref(db,"licenses/"+newKey),{
 status:"inactive",createdAt:now,activatedAt:0,expiresAt:0,
@@ -488,7 +489,6 @@ claimedAt:now,lastKey:newKey,blocked:false
 userState={claimedAt:now,lastKey:newKey,blocked:false};
 clearPendingData();
 showStatus("Key generated! Paste it in the app.",true);
-renderState();
 
 }catch(err){
 showStatus(err.message,false);
@@ -498,6 +498,7 @@ document.getElementById("viewGenerate").classList.remove("hidden");
 processingToken=false;
 const btn=document.getElementById("btnGenerate");
 if(btn)btn.disabled=false;
+renderState();
 }
 }
 
