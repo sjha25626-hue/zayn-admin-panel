@@ -102,7 +102,7 @@ html,body{margin:0;padding:0;min-height:100vh;background:var(--bg);color:var(--t
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getDatabase,ref,get,set,onValue} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import {getDatabase,ref,get,set,update,onValue} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const firebaseConfig={
 apiKey:"AIzaSyD7-IdES11tEfaQD1CMNgSIHD9-obVxWUE",
@@ -119,6 +119,7 @@ const DEFAULT_LOGO_URL="https://i.ibb.co/6R382PN1/zayn-ff-logo.jpg";
 const PENDING_TOKEN_KEY="zaynff_pending_gate_token";
 const PENDING_CREATED_AT_KEY="zaynff_pending_gate_created_at";
 const PENDING_SHORTENER_KEY="zaynff_pending_gate_requires_shortener";
+const PENDING_TAB_NONCE_KEY="zaynff_pending_tab_nonce";
 const TURNSTILE_SITE_KEY="0x4AAAAAAHFmuuVVg74cZb0j";
 const app=initializeApp(firebaseConfig);
 const db=getDatabase(app);
@@ -204,11 +205,15 @@ return id;
 }
 const visitorId=getVisitorId();
 
-/*
-IMPORTANT FIX:
-Only accept the token from the VPLink callback URL.
-Never use the locally saved pending token to start verification.
-*/
+function getDeviceSignature(){
+return [
+screen.width+"x"+screen.height,
+navigator.language||"",
+Intl.DateTimeFormat().resolvedOptions().timeZone||"",
+navigator.hardwareConcurrency||0
+].join("|");
+}
+
 function getCallbackToken(){
 const params=new URLSearchParams(window.location.search);
 const urlToken=params.get("token")||"";
@@ -234,9 +239,9 @@ function clearPendingData(){
 localStorage.removeItem(PENDING_TOKEN_KEY);
 localStorage.removeItem(PENDING_CREATED_AT_KEY);
 localStorage.removeItem(PENDING_SHORTENER_KEY);
+sessionStorage.removeItem(PENDING_TAB_NONCE_KEY);
 }
 
-// Re-enable Generate button when user presses Android Back (bfcache) WITHOUT expiring or deleting the pending token
 window.addEventListener("pageshow",()=>{
 const btn=document.getElementById("btnGenerate");
 if(btn)btn.disabled=false;
@@ -401,7 +406,6 @@ return;
 
 document.getElementById("btnTelegram").classList.remove("hidden");
 
-/* ONLY URL CALLBACK CAN TRIGGER VERIFICATION */
 const token=getCallbackToken();
 if(token&&!processingToken){
 await verifyAndIssueKey(token);
@@ -448,23 +452,33 @@ return;
 const bytes=new Uint8Array(8);
 crypto.getRandomValues(bytes);
 const token="TK_"+Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();
+const tabNonce="TB_"+Math.random().toString(36).slice(2,12).toUpperCase();
 const createdAt=Date.now();
 const expiresAt=createdAt+TOKEN_EXPIRY_SECONDS*1000;
+const deviceSig=getDeviceSignature();
 
-/* SAVE PENDING TOKEN AND ORIGINAL START TIME (VALID FOR 8 MINUTES) */
+/* SAVE PENDING TOKEN & TAB NONCE */
 localStorage.setItem(PENDING_TOKEN_KEY,token);
 localStorage.setItem(PENDING_CREATED_AT_KEY,String(createdAt));
 localStorage.setItem(PENDING_SHORTENER_KEY,requiresShortener?"true":"false");
+sessionStorage.setItem(PENDING_TAB_NONCE_KEY,tabNonce);
 
-/* SAVE TOKEN IN FIREBASE */
-await set(ref(db,"gateTokens/"+token),{visitorId,createdAt,expiresAt,requiresShortener});
+/* SAVE TOKEN IN FIREBASE WITH SERVER-SIDE STATE */
+await set(ref(db,"gateTokens/"+token),{
+visitorId,
+createdAt,
+expiresAt,
+requiresShortener,
+deviceSig,
+tabNonce,
+status:"pending"
+});
 
 if(!requiresShortener){
 await verifyAndIssueKey(token);
 return;
 }
 
-/* VPLink ENABLED: DO NOT RUN VERIFY HERE */
 showStatus("Creating verification link...",true);
 const baseUrl=window.location.origin+window.location.pathname;
 const callbackUrl=`${baseUrl}?token=${encodeURIComponent(token)}`;
@@ -486,6 +500,7 @@ throw new Error("VPLink failed: "+(proxyErr.message||directErr.message));
 }
 }
 
+await update(ref(db,"gateTokens/"+token),{status:"redirected",redirectedAt:Date.now()});
 window.location.href=shortLink;
 
 }catch(err){
@@ -498,6 +513,7 @@ btn.disabled=false;
 async function verifyAndIssueKey(token){
 if(processingToken)return;
 processingToken=true;
+const incomingReferrer=String(document.referrer||"").toLowerCase();
 window.history.replaceState({},document.title,window.location.pathname);
 showStatus("Verifying...",true);
 
@@ -506,31 +522,29 @@ if(!/^TK_[A-F0-9]{16}$/.test(token))throw new Error("LINK EXPIRED");
 
 const tokenRef=ref(db,"gateTokens/"+token);
 const snap=await get(tokenRef);
-let tVal;
 
-if(snap.exists()){
-tVal=snap.val();
-if(tVal.visitorId!==visitorId)throw new Error("Browser mismatch! Please open in the same browser.");
-}else{
-/* FIREBASE TOKEN MISSING (ALREADY USED / REUSED): SHOW LINK EXPIRED */
-const savedToken=localStorage.getItem(PENDING_TOKEN_KEY)||"";
-const localCreatedAt=Number(localStorage.getItem(PENDING_CREATED_AT_KEY)||0);
-const localRequiresShortener=localStorage.getItem(PENDING_SHORTENER_KEY)==="true";
-
-if(savedToken!==token||!localCreatedAt||!localRequiresShortener){
+if(!snap.exists()){
 throw new Error("LINK EXPIRED");
 }
-tVal={visitorId,createdAt:localCreatedAt,expiresAt:localCreatedAt+TOKEN_EXPIRY_SECONDS*1000,requiresShortener:true};
+
+const tVal=snap.val();
+if(tVal.visitorId!==visitorId||tVal.deviceSig!==getDeviceSignature()){
+await set(tokenRef,null);
+throw new Error("BYPASS DETECTED: Device/Browser mismatch.");
 }
 
-/* 80-SECOND MINIMUM SHORTENER CHECK & 8-MINUTE (480s) LINK EXPIRY CHECK -> BOTH SHOW BYPASS DETECTED */
+const localTabNonce=sessionStorage.getItem(PENDING_TAB_NONCE_KEY)||"";
 if(tVal.requiresShortener===true){
 const createdAt=Number(tVal.createdAt||0);
 const expiresAt=Number(tVal.expiresAt||(createdAt+TOKEN_EXPIRY_SECONDS*1000));
 const now=Date.now();
 const elapsedSeconds=(now-createdAt)/1000;
 
-if(!createdAt||elapsedSeconds<MIN_SHORTENER_SECONDS||now>expiresAt){
+/* CHECK 1: Must have redirected through VPLink and stayed in valid time window */
+const isBypassedRef=(incomingReferrer.includes("telegram")||incomingReferrer.includes("t.me")||incomingReferrer.includes("bypass"));
+const isSameTabValid=(!tVal.tabNonce||localTabNonce===tVal.tabNonce);
+
+if(!createdAt||elapsedSeconds<MIN_SHORTENER_SECONDS||now>expiresAt||tVal.status!=="redirected"||isBypassedRef||!isSameTabValid){
 await set(tokenRef,null);
 await set(ref(db,"gateCooldowns/"+visitorId),{
 claimedAt:now,lastKey:"",blocked:true
