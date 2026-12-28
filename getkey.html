@@ -399,7 +399,7 @@ window.history.replaceState({},document.title,window.location.pathname);
 showStatus("Verifying...",true);
 
 try{
-if(!/^TK_[A-F0-9]{16}$/.test(token))throw new Error("Invalid verification token.");
+if(!/^TK_[A-F0-9]{16}$/.test(token))throw new Error("LINK EXPIRED");
 
 const tokenRef=ref(db,"gateTokens/"+token);
 const snap=await get(tokenRef);
@@ -409,26 +409,18 @@ if(snap.exists()){
 tVal=snap.val();
 if(tVal.visitorId!==visitorId)throw new Error("Browser mismatch! Please open in the same browser.");
 }else{
-/* FIREBASE TOKEN MISSING: RECOVER ONLY FROM SAME BROWSER */
+/* FIREBASE TOKEN MISSING (ALREADY USED / REUSED): SHOW LINK EXPIRED */
 const savedToken=localStorage.getItem(PENDING_TOKEN_KEY)||"";
 const localCreatedAt=Number(localStorage.getItem(PENDING_CREATED_AT_KEY)||0);
 const localRequiresShortener=localStorage.getItem(PENDING_SHORTENER_KEY)==="true";
 
 if(savedToken!==token||!localCreatedAt||!localRequiresShortener){
-const now=Date.now();
-await set(ref(db,"gateCooldowns/"+visitorId),{
-claimedAt:now,lastKey:"",blocked:true
-});
-userState={claimedAt:now,lastKey:"",blocked:true};
-clearPendingData();
-showBlockedView();
-showStatus("",false);
-return;
+throw new Error("LINK EXPIRED");
 }
 tVal={visitorId,createdAt:localCreatedAt,expiresAt:localCreatedAt+TOKEN_EXPIRY_SECONDS*1000,requiresShortener:true};
 }
 
-/* 100-SECOND MINIMUM SHORTENER CHECK & 160-SECOND LINK EXPIRY CHECK */
+/* 100-SECOND MINIMUM SHORTENER CHECK & 160-SECOND LINK EXPIRY CHECK -> BOTH SHOW BYPASS DETECTED */
 if(tVal.requiresShortener===true){
 const createdAt=Number(tVal.createdAt||0);
 const expiresAt=Number(tVal.expiresAt||(createdAt+TOKEN_EXPIRY_SECONDS*1000));
@@ -487,7 +479,7 @@ showStatus("Key generated! Paste it in the app.",true);
 renderState();
 
 }catch(err){
-showStatus("Failed: "+err.message,false);
+showStatus(err.message,false);
 hideAllViews();
 document.getElementById("viewGenerate").classList.remove("hidden");
 }finally{
