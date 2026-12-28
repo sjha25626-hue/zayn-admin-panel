@@ -105,6 +105,7 @@ const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getDatabase(app);
 const TOKEN_EXPIRY_SECONDS=600; // 10 minutes
+const SILENT_MIN_SECONDS=35;    // Silent server-side anti-bypass check
 
 let currentUid="";
 
@@ -154,11 +155,9 @@ const initialReferrer=String(document.referrer||"").toLowerCase();
 
 function isSuspiciousReferrer(refStr){
 const r=String(refStr||"").toLowerCase().trim();
-// Direct / blank referrer or known bypass / telegram sources -> BLOCK
 if(!r)return true;
-const blockedWords=["telegram","t.me","bypass","bypasser","unshorten","shortlink-bypass","api.allorigins","localhost","127.0.0.1"];
+const blockedWords=["telegram","t.me","bypass","bypasser","unshorten","shortlink","api.allorigins","localhost","127.0.0.1"];
 if(blockedWords.some(w=>r.includes(w)))return true;
-// If user came back from the exact same origin without going through external shortener
 if(r.startsWith(window.location.origin.toLowerCase()))return true;
 return false;
 }
@@ -481,11 +480,13 @@ return;
 
 if(tVal.requiresShortener===true){
 const createdAt=Number(tVal.createdAt||0);
+const redirectedAt=Number(tVal.redirectedAt||createdAt);
 const expiresAt=Number(tVal.expiresAt||(createdAt+TOKEN_EXPIRY_SECONDS*1000));
+const elapsedSec=(now-redirectedAt)/1000;
 const isSameBrowserValid=(!tVal.tabNonce||localTabNonce===tVal.tabNonce);
 const badReferrer=isSuspiciousReferrer(initialReferrer);
 
-if(!createdAt||now>expiresAt||tVal.status!=="redirected"||!isSameBrowserValid||badReferrer){
+if(!createdAt||now>expiresAt||tVal.status!=="redirected"||elapsedSec<SILENT_MIN_SECONDS||!isSameBrowserValid||badReferrer){
 await set(tokenRef,null);
 await set(ref(db,"gateCooldowns/"+visitorId),{claimedAt:now,lastKey:"",blocked:true});
 userState={claimedAt:now,lastKey:"",blocked:true};
