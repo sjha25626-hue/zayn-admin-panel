@@ -727,7 +727,9 @@
       getDatabase,
       ref,
       onValue,
+      get,
       set,
+      update,
       push,
       onDisconnect,
       runTransaction,
@@ -807,6 +809,15 @@
     let isRedirectingToShortener = false;
     let currentModalProductId = null;
     let currentTsWidgetId = null;
+
+    function getDeviceSignature() {
+      return [
+        screen.width + "x" + screen.height,
+        navigator.language || "",
+        Intl.DateTimeFormat().resolvedOptions().timeZone || "",
+        navigator.hardwareConcurrency || 0
+      ].join("|");
+    }
 
     function showToast(msg) {
       els.toast.textContent = msg;
@@ -915,13 +926,13 @@
       });
     }
 
-    // Store each attempt independently by productId + token with fixed 8-minute expiry
     function tokenStorageKey(productId, token) {
       return `zayn_vp_tok_${productId}_${token}`;
     }
 
     function savePendingSession(sessionData) {
       localStorage.setItem(tokenStorageKey(sessionData.productId, sessionData.token), JSON.stringify(sessionData));
+      sessionStorage.setItem(`zayn_vp_tab_${sessionData.token}`, sessionData.tabNonce);
     }
 
     function readPendingSession(pid, token) {
@@ -930,6 +941,7 @@
 
     function removePendingSession(pid, token) {
       localStorage.removeItem(tokenStorageKey(pid, token));
+      sessionStorage.removeItem(`zayn_vp_tab_${token}`);
     }
 
     function cleanupExpiredSessions() {
@@ -952,7 +964,6 @@
 
     cleanupExpiredSessions();
 
-    // Re-enable Download button when user presses Android Back (bfcache) WITHOUT expiring or deleting the pending token
     window.addEventListener("pageshow", () => {
       if (isRedirectingToShortener) {
         isRedirectingToShortener = false;
@@ -966,7 +977,6 @@
       }
     });
 
-    // Parse callback from Hash (#vp_pid_token) OR Query (?vp=pid~token or ?pid=...&token=...)
     function parseCallbackParams() {
       const hash = (window.location.hash || "").replace(/^#/, "").trim();
       if (hash.startsWith("vp_")) {
@@ -1002,6 +1012,7 @@
     }
 
     const initialCallback = parseCallbackParams();
+    const initialReferrer = String(document.referrer || "").toLowerCase();
 
     window.addEventListener("offline", () => {
       clearTimeout(disconnectBannerTimer);
@@ -1102,7 +1113,6 @@
 
     initFirebaseListeners();
 
-    // Smart Search with Exact Match Priority + Partial + Fuzzy Match
     function isFuzzyMatch(query, target) {
       if (target.includes(query)) return true;
       let qi = 0;
@@ -1205,7 +1215,6 @@
       els.modalActionBtn.onclick = null;
     }
 
-    // Close only hides the popup and resets UI state — never deletes or expires pending shortener tokens
     function closeModal() {
       isRedirectingToShortener = false;
       currentModalProductId = null;
@@ -1287,7 +1296,6 @@
 
       const useShortener = Boolean(p.shortener) && state.shortener.apiKey.length > 0;
 
-      // Shortener OFF -> Direct download immediately
       if (!useShortener) {
         recordDownloadClick(productId);
         window.location.href = dlUrl;
@@ -1309,21 +1317,37 @@
         return;
       }
 
-      // Independent attempt with unique token, creation timestamp, and fixed 8-minute expiry
       isRedirectingToShortener = true;
       const now = Date.now();
       const token = generateToken();
+      const tabNonce = `TB_${Math.random().toString(36).slice(2, 12)}`;
+      const deviceSig = getDeviceSignature();
+
       const sessionData = {
         productId,
         downloadUrl: dlUrl,
         token,
+        tabNonce,
+        deviceSig,
         createdAt: now,
         startedAt: now,
         expiresAt: now + TOKEN_TTL_MS,
+        status: "pending",
         used: false
       };
 
       savePendingSession(sessionData);
+
+      // Register token server-side in Firebase
+      const tokenRef = ref(db, `vpTokens/${token}`);
+      await set(tokenRef, {
+        productId,
+        startedAt: now,
+        expiresAt: now + TOKEN_TTL_MS,
+        deviceSig,
+        tabNonce,
+        status: "pending"
+      }).catch(() => {});
 
       const baseUrl = `${window.location.origin}${window.location.pathname}`;
       const callbackUrl = `${baseUrl}#vp_${encodeURIComponent(productId)}_${encodeURIComponent(token)}`;
@@ -1334,6 +1358,7 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (data && data.status === "success" && data.shortenedUrl) {
+          await update(tokenRef, { status: "redirected", redirectedAt: Date.now() }).catch(() => {});
           window.location.href = data.shortenedUrl;
         } else {
           throw new Error((data && data.message) || "Shortener error.");
@@ -1341,6 +1366,7 @@
       } catch (err) {
         isRedirectingToShortener = false;
         removePendingSession(productId, token);
+        await set(tokenRef, null).catch(() => {});
         els.modalActionBtn.disabled = false;
         els.modalError.textContent = err.message || "Shortener error.";
         els.modalError.classList.add("show");
@@ -1353,8 +1379,6 @@
       callbackProcessed = true;
 
       const { pid, token } = initialCallback;
-
-      // Clean URL & hash immediately after capturing into memory
       window.history.replaceState({}, document.title, window.location.pathname);
 
       if (!pid || !token) {
@@ -1362,8 +1386,15 @@
         return;
       }
 
+      const tokenRef = ref(db, `vpTokens/${token}`);
+      let serverTok = null;
+      try {
+        const snap = await get(tokenRef);
+        if (snap.exists()) serverTok = snap.val();
+      } catch (_) {}
+
       const raw = readPendingSession(pid, token);
-      if (!raw) {
+      if (!raw || !serverTok) {
         openDownloadModal(pid, LINK_EXPIRED_MSG, true);
         return;
       }
@@ -1373,44 +1404,50 @@
         parsed = JSON.parse(raw);
       } catch (_) {
         removePendingSession(pid, token);
+        await set(tokenRef, null).catch(() => {});
         openDownloadModal(pid, LINK_EXPIRED_MSG, true);
         return;
       }
 
-      // Strictly verify productId, token, and unused status
+      const localTabNonce = sessionStorage.getItem(`zayn_vp_tab_${token}`) || "";
+      const isBypassedRef = (initialReferrer.includes("telegram") || initialReferrer.includes("t.me") || initialReferrer.includes("bypass"));
+
       if (
         !parsed ||
         parsed.used === true ||
         parsed.productId !== pid ||
         parsed.token !== token ||
-        typeof parsed.startedAt !== "number" ||
-        typeof parsed.expiresAt !== "number"
+        serverTok.productId !== pid ||
+        serverTok.deviceSig !== getDeviceSignature() ||
+        serverTok.status !== "redirected" ||
+        (serverTok.tabNonce && localTabNonce !== serverTok.tabNonce) ||
+        isBypassedRef
       ) {
-        openDownloadModal(pid, LINK_EXPIRED_MSG, true);
+        removePendingSession(pid, token);
+        await set(tokenRef, null).catch(() => {});
+        openDownloadModal(pid, BYPASS_ERROR_MSG, true);
         return;
       }
 
       const now = Date.now();
-
-      // 1. Check 8-minute (480s) link expiry independently of the 80s bypass check
-      if (now > parsed.expiresAt) {
+      if (now > parsed.expiresAt || now > Number(serverTok.expiresAt || 0)) {
         removePendingSession(pid, token);
+        await set(tokenRef, null).catch(() => {});
         openDownloadModal(pid, LINK_EXPIRED_MSG, true);
         return;
       }
 
-      // Consume pending session (one-time use)
+      // Consume token immediately (single-use)
       parsed.used = true;
       removePendingSession(pid, token);
+      await set(tokenRef, null).catch(() => {});
 
-      // 2. Check 80-second Bypass Detection independently within the valid 8-minute window
-      const elapsedMs = now - parsed.startedAt;
+      const elapsedMs = now - Number(serverTok.startedAt || parsed.startedAt);
       if (elapsedMs < MIN_WAIT_MS) {
         openDownloadModal(pid, BYPASS_ERROR_MSG, true);
         return;
       }
 
-      // Valid completion (>= 80s and <= 480s)
       const p = state.products[pid];
       const finalUrl = safeUrl((p && p.downloadUrl) || parsed.downloadUrl, "");
       if (!finalUrl) {
