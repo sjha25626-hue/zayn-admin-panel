@@ -148,7 +148,7 @@ function clearPendingData(){
 localStorage.removeItem(PENDING_TOKEN_KEY);
 localStorage.removeItem(PENDING_CREATED_AT_KEY);
 localStorage.removeItem(PENDING_SHORTENER_KEY);
-sessionStorage.removeItem(PENDING_TAB_NONCE_KEY);
+localStorage.removeItem(PENDING_TAB_NONCE_KEY);
 }
 
 window.addEventListener("pageshow",()=>{
@@ -353,11 +353,11 @@ const createdAt=Date.now();
 const expiresAt=createdAt+TOKEN_EXPIRY_SECONDS*1000;
 const deviceSig=getDeviceSignature();
 
-/* SAVE PENDING TOKEN & TAB NONCE (VALID FOR 10 MINUTES) */
+/* SAVE PENDING TOKEN & TAB NONCE IN localStorage (SURVIVES VPLINK REDIRECTS ON MOBILE) */
 localStorage.setItem(PENDING_TOKEN_KEY,token);
 localStorage.setItem(PENDING_CREATED_AT_KEY,String(createdAt));
 localStorage.setItem(PENDING_SHORTENER_KEY,requiresShortener?"true":"false");
-sessionStorage.setItem(PENDING_TAB_NONCE_KEY,tabNonce);
+localStorage.setItem(PENDING_TAB_NONCE_KEY,tabNonce);
 
 /* SAVE TOKEN IN FIREBASE WITH SERVER-SIDE STATE */
 await set(ref(db,"gateTokens/"+token),{
@@ -429,17 +429,17 @@ await set(tokenRef,null);
 throw new Error("BYPASS DETECTED: Device/Browser mismatch.");
 }
 
-const localTabNonce=sessionStorage.getItem(PENDING_TAB_NONCE_KEY)||"";
+const localTabNonce=localStorage.getItem(PENDING_TAB_NONCE_KEY)||"";
 if(tVal.requiresShortener===true){
 const createdAt=Number(tVal.createdAt||0);
 const expiresAt=Number(tVal.expiresAt||(createdAt+TOKEN_EXPIRY_SECONDS*1000));
 const now=Date.now();
 
-/* CHECK: Must have redirected through VPLink, same tab/device, and within 10-minute expiry */
+/* CHECK: Must have redirected through VPLink, same browser/device, and within 10-minute expiry */
 const isBypassedRef=(incomingReferrer.includes("telegram")||incomingReferrer.includes("t.me")||incomingReferrer.includes("bypass"));
-const isSameTabValid=(!tVal.tabNonce||localTabNonce===tVal.tabNonce);
+const isSameBrowserValid=(!tVal.tabNonce||localTabNonce===tVal.tabNonce);
 
-if(!createdAt||now>expiresAt||tVal.status!=="redirected"||isBypassedRef||!isSameTabValid){
+if(!createdAt||now>expiresAt||tVal.status!=="redirected"||isBypassedRef||!isSameBrowserValid){
 await set(tokenRef,null);
 await set(ref(db,"gateCooldowns/"+visitorId),{
 claimedAt:now,lastKey:"",blocked:true
