@@ -7,7 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <style>
     :root {
       --bg-dark: #050507;
@@ -557,66 +556,6 @@
       cursor: not-allowed;
     }
 
-    /* Turnstile Security Overlay */
-    .ts-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 450;
-      background: rgba(5, 5, 7, 0.88);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .ts-overlay.open {
-      display: flex;
-    }
-
-    .ts-card {
-      width: 100%;
-      max-width: 360px;
-      background: #101016;
-      border: 1px solid rgba(245, 197, 66, 0.38);
-      border-radius: 20px;
-      padding: 24px 18px;
-      text-align: center;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.82), 0 0 34px rgba(255, 46, 76, 0.2);
-      animation: modalIn 0.2s ease;
-    }
-
-    .ts-title {
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--gold);
-      letter-spacing: 0.4px;
-      margin-bottom: 6px;
-    }
-
-    .ts-sub {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 16px;
-    }
-
-    .ts-widget-box {
-      min-height: 68px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 14px;
-    }
-
-    .ts-error {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #fca5a5;
-      min-height: 16px;
-      margin-bottom: 10px;
-    }
-
     /* Toast */
     .toast {
       position: fixed;
@@ -708,17 +647,6 @@
     </div>
   </div>
 
-  <!-- Cloudflare Turnstile Verification Overlay -->
-  <div id="turnstileOverlay" class="ts-overlay" role="dialog" aria-modal="true">
-    <div class="ts-card">
-      <div class="ts-title">Security Verification</div>
-      <div id="turnstileSub" class="ts-sub">Please verify you are human to continue.</div>
-      <div id="turnstileWidgetBox" class="ts-widget-box"></div>
-      <div id="turnstileError" class="ts-error"></div>
-      <button id="turnstileCancelBtn" class="btn-secondary" type="button" style="width:100%;">Cancel</button>
-    </div>
-  </div>
-
   <div id="toast" class="toast"></div>
 
   <script type="module">
@@ -754,10 +682,7 @@
     };
 
     const DEFAULT_MAINT_MSG = "This website is currently under maintenance. Please visit again later.";
-    const TURNSTILE_SITE_KEY = "0x4AAAAAAHFmuuVVg74cZb0j";
-    const MIN_SHORTENER_SECONDS = 80; // 1 minute 20 seconds
-    const MIN_WAIT_MS = MIN_SHORTENER_SECONDS * 1000;
-    const TOKEN_TTL_SECONDS = 480; // 8 minutes
+    const TOKEN_TTL_SECONDS = 600; // 10 minutes
     const TOKEN_TTL_MS = TOKEN_TTL_SECONDS * 1000;
 
     const BYPASS_ERROR_MSG = "FUCK YOU 🖕\nBYPASS DETECTED";
@@ -785,11 +710,6 @@
       modalError: document.getElementById("modalError"),
       modalCloseBtn: document.getElementById("modalCloseBtn"),
       modalActionBtn: document.getElementById("modalActionBtn"),
-      tsOverlay: document.getElementById("turnstileOverlay"),
-      tsSub: document.getElementById("turnstileSub"),
-      tsWidgetBox: document.getElementById("turnstileWidgetBox"),
-      tsError: document.getElementById("turnstileError"),
-      tsCancelBtn: document.getElementById("turnstileCancelBtn"),
       toast: document.getElementById("toast")
     };
 
@@ -808,7 +728,6 @@
     let listenersInitialized = false;
     let isRedirectingToShortener = false;
     let currentModalProductId = null;
-    let currentTsWidgetId = null;
 
     function getDeviceSignature() {
       return [
@@ -851,79 +770,6 @@
         if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.href;
       } catch (_) {}
       return fallback;
-    }
-
-    function waitForTurnstileScript(timeoutMs = 10000) {
-      return new Promise((resolve, reject) => {
-        if (window.turnstile && typeof window.turnstile.render === "function") {
-          resolve(window.turnstile);
-          return;
-        }
-        const started = Date.now();
-        const timer = setInterval(() => {
-          if (window.turnstile && typeof window.turnstile.render === "function") {
-            clearInterval(timer);
-            resolve(window.turnstile);
-          } else if (Date.now() - started > timeoutMs) {
-            clearInterval(timer);
-            reject(new Error("Security verification failed to load. Please refresh."));
-          }
-        }, 120);
-      });
-    }
-
-    function closeTurnstileOverlay() {
-      if (currentTsWidgetId !== null && window.turnstile && typeof window.turnstile.remove === "function") {
-        try { window.turnstile.remove(currentTsWidgetId); } catch (_) {}
-      }
-      currentTsWidgetId = null;
-      els.tsWidgetBox.innerHTML = "";
-      els.tsError.textContent = "";
-      els.tsOverlay.classList.remove("open");
-    }
-
-    async function runTurnstileVerification(subtitleText, allowCancel = true) {
-      const turnstile = await waitForTurnstileScript();
-      return new Promise((resolve, reject) => {
-        let settled = false;
-        els.tsSub.textContent = subtitleText;
-        els.tsError.textContent = "";
-        els.tsWidgetBox.innerHTML = "";
-        els.tsCancelBtn.style.display = allowCancel ? "block" : "none";
-        els.tsOverlay.classList.add("open");
-
-        const finishReject = (msg) => {
-          if (settled) return;
-          settled = true;
-          closeTurnstileOverlay();
-          reject(new Error(msg));
-        };
-
-        els.tsCancelBtn.onclick = () => finishReject("Verification cancelled.");
-
-        try {
-          currentTsWidgetId = turnstile.render(els.tsWidgetBox, {
-            sitekey: TURNSTILE_SITE_KEY,
-            theme: "dark",
-            callback: (token) => {
-              if (settled) return;
-              settled = true;
-              setTimeout(() => {
-                closeTurnstileOverlay();
-                resolve(token);
-              }, 250);
-            },
-            "error-callback": () => {
-              els.tsError.textContent = "Verification error. Please retry.";
-            },
-            "expired-callback": () => {
-              els.tsError.textContent = "Verification expired. Please verify again.";
-            }
-          });
-        } catch (err) {
-          finishReject(err.message || "Could not start verification.");
-        }
-      });
     }
 
     function tokenStorageKey(productId, token) {
@@ -1303,20 +1149,8 @@
         return;
       }
 
-      // TURNSTILE #1: After clicking Download, BEFORE VPLink shortener opens
       els.modalActionBtn.disabled = true;
       els.modalError.classList.remove("show");
-      try {
-        await runTurnstileVerification("Verify you are human to open the shortener link.", true);
-      } catch (tsErr) {
-        els.modalActionBtn.disabled = false;
-        if (tsErr.message !== "Verification cancelled.") {
-          els.modalError.textContent = tsErr.message;
-          els.modalError.classList.add("show");
-        }
-        return;
-      }
-
       isRedirectingToShortener = true;
       const now = Date.now();
       const token = generateToken();
@@ -1442,24 +1276,10 @@
       removePendingSession(pid, token);
       await set(tokenRef, null).catch(() => {});
 
-      const elapsedMs = now - Number(serverTok.startedAt || parsed.startedAt);
-      if (elapsedMs < MIN_WAIT_MS) {
-        openDownloadModal(pid, BYPASS_ERROR_MSG, true);
-        return;
-      }
-
       const p = state.products[pid];
       const finalUrl = safeUrl((p && p.downloadUrl) || parsed.downloadUrl, "");
       if (!finalUrl) {
         openDownloadModal(pid, "Invalid download URL.", false);
-        return;
-      }
-
-      // TURNSTILE #2: After returning from shortener, BEFORE giving the final download link
-      try {
-        await runTurnstileVerification("Verify you are human to unlock your download link.", false);
-      } catch (tsErr) {
-        openDownloadModal(pid, tsErr.message || "Verification failed.", false);
         return;
       }
 
