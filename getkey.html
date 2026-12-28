@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ZAYN FF • Get Access Key</title>
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <style>
 :root{--bg:#05060a;--red:#ff2448;--gold:#facc15;--green:#31d69a;--cyan:#38bdf8;--text:#f6f7fb;--muted:#a1a8ba;--panel-border:#ff2448;--logo-border:#ff2448}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -49,15 +48,6 @@ html,body{margin:0;padding:0;min-height:100vh;background:var(--bg);color:var(--t
 .blocked-title{font-size:clamp(34px,10vw,48px);font-weight:1000;color:#ff2448;letter-spacing:1px;text-shadow:0 0 12px rgba(255,36,72,.7),0 0 35px rgba(255,36,72,.4);margin:15px 0}
 .blocked-emoji{font-size:85px;line-height:1.2;margin:10px 0 20px}
 .blocked-message{font-size:13px;font-weight:900;color:#ff8598;letter-spacing:1px}
-/* Turnstile Overlay */
-.ts-overlay{position:fixed;inset:0;z-index:999;background:rgba(5,6,10,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:16px}
-.ts-overlay.open{display:flex}
-.ts-card{width:min(360px,100%);background:#0d0f17;border:2px solid var(--panel-border);border-radius:22px;padding:24px 16px;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.85),0 0 36px rgba(255,36,72,.28)}
-.ts-title{font-size:15px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
-.ts-sub{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:16px}
-.ts-widget-box{min-height:68px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
-.ts-error{font-size:12px;font-weight:800;color:#ff8598;min-height:16px;margin-bottom:10px}
-.ts-cancel{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font-size:13px;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -89,17 +79,6 @@ html,body{margin:0;padding:0;min-height:100vh;background:var(--bg);color:var(--t
 </section>
 </main>
 
-<!-- Cloudflare Turnstile Verification Overlay -->
-<div id="turnstileOverlay" class="ts-overlay" role="dialog" aria-modal="true">
-<div class="ts-card">
-<div class="ts-title">Security Verification</div>
-<div id="turnstileSub" class="ts-sub">Please verify you are human to continue.</div>
-<div id="turnstileWidgetBox" class="ts-widget-box"></div>
-<div id="turnstileError" class="ts-error"></div>
-<button id="turnstileCancelBtn" class="ts-cancel" type="button">Cancel</button>
-</div>
-</div>
-
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getDatabase,ref,get,set,update,onValue} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -120,79 +99,9 @@ const PENDING_TOKEN_KEY="zaynff_pending_gate_token";
 const PENDING_CREATED_AT_KEY="zaynff_pending_gate_created_at";
 const PENDING_SHORTENER_KEY="zaynff_pending_gate_requires_shortener";
 const PENDING_TAB_NONCE_KEY="zaynff_pending_tab_nonce";
-const TURNSTILE_SITE_KEY="0x4AAAAAAHFmuuVVg74cZb0j";
 const app=initializeApp(firebaseConfig);
 const db=getDatabase(app);
-const MIN_SHORTENER_SECONDS=80; // 1 minute 20 seconds
-const TOKEN_EXPIRY_SECONDS=480; // 8 minutes
-
-let currentTsWidgetId=null;
-
-function waitForTurnstileScript(timeoutMs=10000){
-return new Promise((resolve,reject)=>{
-if(window.turnstile&&typeof window.turnstile.render==="function"){resolve(window.turnstile);return;}
-const started=Date.now();
-const timer=setInterval(()=>{
-if(window.turnstile&&typeof window.turnstile.render==="function"){clearInterval(timer);resolve(window.turnstile);}
-else if(Date.now()-started>timeoutMs){clearInterval(timer);reject(new Error("Security verification failed to load. Please refresh."));}
-},120);
-});
-}
-
-function closeTurnstileOverlay(){
-if(currentTsWidgetId!==null&&window.turnstile&&typeof window.turnstile.remove==="function"){
-try{window.turnstile.remove(currentTsWidgetId);}catch(_){}
-}
-currentTsWidgetId=null;
-document.getElementById("turnstileWidgetBox").innerHTML="";
-document.getElementById("turnstileError").textContent="";
-document.getElementById("turnstileOverlay").classList.remove("open");
-}
-
-async function runTurnstileVerification(subtitleText,allowCancel=true){
-const turnstile=await waitForTurnstileScript();
-return new Promise((resolve,reject)=>{
-let settled=false;
-const overlay=document.getElementById("turnstileOverlay");
-const sub=document.getElementById("turnstileSub");
-const box=document.getElementById("turnstileWidgetBox");
-const errEl=document.getElementById("turnstileError");
-const cancelBtn=document.getElementById("turnstileCancelBtn");
-sub.textContent=subtitleText;
-errEl.textContent="";
-box.innerHTML="";
-cancelBtn.style.display=allowCancel?"block":"none";
-overlay.classList.add("open");
-
-const finishReject=(msg)=>{
-if(settled)return;
-settled=true;
-closeTurnstileOverlay();
-reject(new Error(msg));
-};
-
-cancelBtn.onclick=()=>finishReject("Verification cancelled.");
-
-try{
-currentTsWidgetId=turnstile.render(box,{
-sitekey:TURNSTILE_SITE_KEY,
-theme:"dark",
-callback:(token)=>{
-if(settled)return;
-settled=true;
-setTimeout(()=>{
-closeTurnstileOverlay();
-resolve(token);
-},250);
-},
-"error-callback":()=>{errEl.textContent="Verification error. Please retry.";},
-"expired-callback":()=>{errEl.textContent="Verification expired. Please verify again.";}
-});
-}catch(err){
-finishReject(err.message||"Could not start verification.");
-}
-});
-}
+const TOKEN_EXPIRY_SECONDS=600; // 10 minutes
 
 function getVisitorId(){
 let id=localStorage.getItem("zaynff_gate_visitor");
@@ -436,19 +345,6 @@ return;
 }
 
 const requiresShortener=Boolean(cfg.vplinkApiToken);
-
-// TURNSTILE #1: After clicking GENERATE KEY, BEFORE VPLink opens
-if(requiresShortener){
-try{
-await runTurnstileVerification("Verify you are human to open the verification link.",true);
-}catch(tsErr){
-if(tsErr.message!=="Verification cancelled.")showStatus(tsErr.message,false);
-else showStatus("",false);
-btn.disabled=false;
-return;
-}
-}
-
 const bytes=new Uint8Array(8);
 crypto.getRandomValues(bytes);
 const token="TK_"+Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();
@@ -457,7 +353,7 @@ const createdAt=Date.now();
 const expiresAt=createdAt+TOKEN_EXPIRY_SECONDS*1000;
 const deviceSig=getDeviceSignature();
 
-/* SAVE PENDING TOKEN & TAB NONCE */
+/* SAVE PENDING TOKEN & TAB NONCE (VALID FOR 10 MINUTES) */
 localStorage.setItem(PENDING_TOKEN_KEY,token);
 localStorage.setItem(PENDING_CREATED_AT_KEY,String(createdAt));
 localStorage.setItem(PENDING_SHORTENER_KEY,requiresShortener?"true":"false");
@@ -538,13 +434,12 @@ if(tVal.requiresShortener===true){
 const createdAt=Number(tVal.createdAt||0);
 const expiresAt=Number(tVal.expiresAt||(createdAt+TOKEN_EXPIRY_SECONDS*1000));
 const now=Date.now();
-const elapsedSeconds=(now-createdAt)/1000;
 
-/* CHECK 1: Must have redirected through VPLink and stayed in valid time window */
+/* CHECK: Must have redirected through VPLink, same tab/device, and within 10-minute expiry */
 const isBypassedRef=(incomingReferrer.includes("telegram")||incomingReferrer.includes("t.me")||incomingReferrer.includes("bypass"));
 const isSameTabValid=(!tVal.tabNonce||localTabNonce===tVal.tabNonce);
 
-if(!createdAt||elapsedSeconds<MIN_SHORTENER_SECONDS||now>expiresAt||tVal.status!=="redirected"||isBypassedRef||!isSameTabValid){
+if(!createdAt||now>expiresAt||tVal.status!=="redirected"||isBypassedRef||!isSameTabValid){
 await set(tokenRef,null);
 await set(ref(db,"gateCooldowns/"+visitorId),{
 claimedAt:now,lastKey:"",blocked:true
@@ -555,9 +450,6 @@ showBlockedView();
 showStatus("",false);
 return;
 }
-
-// TURNSTILE #2: After VPLink completion, BEFORE issuing the key
-await runTurnstileVerification("Verify you are human to receive your access key.",false);
 }
 
 /* CONSUME TOKEN (ONE-TIME USE) */
