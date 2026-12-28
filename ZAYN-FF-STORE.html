@@ -652,6 +652,11 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
+      getAuth,
+      signInAnonymously,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
       getDatabase,
       ref,
       onValue,
@@ -684,12 +689,17 @@
     const DEFAULT_MAINT_MSG = "This website is currently under maintenance. Please visit again later.";
     const TOKEN_TTL_SECONDS = 600; // 10 minutes
     const TOKEN_TTL_MS = TOKEN_TTL_SECONDS * 1000;
+    const SILENT_MIN_SECONDS = 35; // Silent anti-bypass check
 
     const BYPASS_ERROR_MSG = "FUCK YOU 🖕\nBYPASS DETECTED";
     const LINK_EXPIRED_MSG = BYPASS_ERROR_MSG;
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getDatabase(app);
+
+    let currentUid = "";
+    let authReady = false;
 
     const els = {
       storeLogo: document.getElementById("storeLogo"),
@@ -729,13 +739,48 @@
     let isRedirectingToShortener = false;
     let currentModalProductId = null;
 
+    function getGpuRenderer() {
+      try {
+        const c = document.createElement("canvas");
+        const gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+        if (!gl) return "no-gl";
+        const ext = gl.getExtension("WEBGL_debug_renderer_info");
+        return ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || "") : "gl";
+      } catch (_) {
+        return "gl-err";
+      }
+    }
+
     function getDeviceSignature() {
       return [
         screen.width + "x" + screen.height,
+        window.devicePixelRatio || 1,
         navigator.language || "",
         Intl.DateTimeFormat().resolvedOptions().timeZone || "",
-        navigator.hardwareConcurrency || 0
+        navigator.hardwareConcurrency || 0,
+        navigator.deviceMemory || 0,
+        navigator.maxTouchPoints || 0,
+        getGpuRenderer().slice(0, 40)
       ].join("|");
+    }
+
+    function isSuspiciousReferrer(refStr) {
+      const r = String(refStr || "").toLowerCase().trim();
+      if (!r) return true;
+      const blockedWords = [
+        "telegram",
+        "t.me",
+        "bypass",
+        "bypasser",
+        "unshorten",
+        "shortlink",
+        "api.allorigins",
+        "localhost",
+        "127.0.0.1"
+      ];
+      if (blockedWords.some((w) => r.includes(w))) return true;
+      if (r.startsWith(window.location.origin.toLowerCase())) return true;
+      return false;
     }
 
     function showToast(msg) {
@@ -778,7 +823,7 @@
 
     function savePendingSession(sessionData) {
       localStorage.setItem(tokenStorageKey(sessionData.productId, sessionData.token), JSON.stringify(sessionData));
-      sessionStorage.setItem(`zayn_vp_tab_${sessionData.token}`, sessionData.tabNonce);
+      localStorage.setItem(`zayn_vp_tab_${sessionData.token}`, sessionData.tabNonce);
     }
 
     function readPendingSession(pid, token) {
@@ -787,7 +832,7 @@
 
     function removePendingSession(pid, token) {
       localStorage.removeItem(tokenStorageKey(pid, token));
-      sessionStorage.removeItem(`zayn_vp_tab_${token}`);
+      localStorage.removeItem(`zayn_vp_tab_${token}`);
     }
 
     function cleanupExpiredSessions() {
@@ -869,6 +914,21 @@
       showBanner("");
     });
 
+    /* FIREBASE ANONYMOUS AUTH */
+    signInAnonymously(auth).catch((err) => {
+      showBanner("Auth error: " + err.message);
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUid = user.uid;
+        authReady = true;
+        if (state.loaded && initialCallback.hasCallback) {
+          processCallbackOnce();
+        }
+      }
+    });
+
     function initFirebaseListeners() {
       if (listenersInitialized) return;
       listenersInitialized = true;
@@ -946,7 +1006,7 @@
           state.products = snap.val() || {};
           state.loaded = true;
           renderProducts();
-          if (initialCallback.hasCallback) {
+          if (authReady && initialCallback.hasCallback) {
             processCallbackOnce();
           }
         },
@@ -1149,18 +1209,25 @@
         return;
       }
 
+      if (!currentUid) {
+        els.modalError.textContent = "Please wait a moment and try again.";
+        els.modalError.classList.add("show");
+        return;
+      }
+
       els.modalActionBtn.disabled = true;
       els.modalError.classList.remove("show");
       isRedirectingToShortener = true;
       const now = Date.now();
       const token = generateToken();
-      const tabNonce = `TB_${Math.random().toString(36).slice(2, 12)}`;
+      const tabNonce = `TB_${Math.random().toString(36).slice(2, 12).toUpperCase()}`;
       const deviceSig = getDeviceSignature();
 
       const sessionData = {
         productId,
         downloadUrl: dlUrl,
         token,
+        uid: currentUid,
         tabNonce,
         deviceSig,
         createdAt: now,
@@ -1172,9 +1239,10 @@
 
       savePendingSession(sessionData);
 
-      // Register token server-side in Firebase
+      // Register token server-side in Firebase (matches your vpTokens rule)
       const tokenRef = ref(db, `vpTokens/${token}`);
       await set(tokenRef, {
+        uid: currentUid,
         productId,
         startedAt: now,
         expiresAt: now + TOKEN_TTL_MS,
@@ -1243,8 +1311,17 @@
         return;
       }
 
-      const localTabNonce = sessionStorage.getItem(`zayn_vp_tab_${token}`) || "";
-      const isBypassedRef = (initialReferrer.includes("telegram") || initialReferrer.includes("t.me") || initialReferrer.includes("bypass"));
+      const now = Date.now();
+      const localTabNonce = localStorage.getItem(`zayn_vp_tab_${token}`) || "";
+      const currentSig = getDeviceSignature();
+      const redirectedAt = Number(serverTok.redirectedAt || serverTok.startedAt || parsed.startedAt || 0);
+      const elapsedSec = (now - redirectedAt) / 1000;
+      const badReferrer = isSuspiciousReferrer(initialReferrer);
+
+      const identityMismatch =
+        (serverTok.uid && serverTok.uid !== currentUid) ||
+        serverTok.deviceSig !== currentSig ||
+        parsed.deviceSig !== currentSig;
 
       if (
         !parsed ||
@@ -1252,10 +1329,11 @@
         parsed.productId !== pid ||
         parsed.token !== token ||
         serverTok.productId !== pid ||
-        serverTok.deviceSig !== getDeviceSignature() ||
         serverTok.status !== "redirected" ||
         (serverTok.tabNonce && localTabNonce !== serverTok.tabNonce) ||
-        isBypassedRef
+        identityMismatch ||
+        badReferrer ||
+        elapsedSec < SILENT_MIN_SECONDS
       ) {
         removePendingSession(pid, token);
         await set(tokenRef, null).catch(() => {});
@@ -1263,7 +1341,6 @@
         return;
       }
 
-      const now = Date.now();
       if (now > parsed.expiresAt || now > Number(serverTok.expiresAt || 0)) {
         removePendingSession(pid, token);
         await set(tokenRef, null).catch(() => {});
