@@ -100,7 +100,8 @@ const PENDING_CREATED_AT_KEY="zaynff_pending_gate_created_at";
 const PENDING_SHORTENER_KEY="zaynff_pending_gate_requires_shortener";
 const app=initializeApp(firebaseConfig);
 const db=getDatabase(app);
-const MIN_SHORTENER_SECONDS=90;
+const MIN_SHORTENER_SECONDS=100; // 1 minute 40 seconds
+const TOKEN_EXPIRY_SECONDS=160; // 2 minutes 40 seconds
 
 function getVisitorId(){
 let id=localStorage.getItem("zaynff_gate_visitor");
@@ -144,6 +145,12 @@ localStorage.removeItem(PENDING_TOKEN_KEY);
 localStorage.removeItem(PENDING_CREATED_AT_KEY);
 localStorage.removeItem(PENDING_SHORTENER_KEY);
 }
+
+// Re-enable Generate button when user presses Android Back (bfcache) WITHOUT expiring or deleting the pending token
+window.addEventListener("pageshow",()=>{
+const btn=document.getElementById("btnGenerate");
+if(btn)btn.disabled=false;
+});
 
 function showStatus(message,ok=false){
 const el=document.getElementById("statusMsg");
@@ -338,15 +345,16 @@ const bytes=new Uint8Array(8);
 crypto.getRandomValues(bytes);
 const token="TK_"+Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();
 const createdAt=Date.now();
+const expiresAt=createdAt+TOKEN_EXPIRY_SECONDS*1000;
 const requiresShortener=Boolean(cfg.vplinkApiToken);
 
-/* SAVE PENDING TOKEN AND ORIGINAL START TIME */
+/* SAVE PENDING TOKEN AND ORIGINAL START TIME (VALID FOR 160 SECONDS) */
 localStorage.setItem(PENDING_TOKEN_KEY,token);
 localStorage.setItem(PENDING_CREATED_AT_KEY,String(createdAt));
 localStorage.setItem(PENDING_SHORTENER_KEY,requiresShortener?"true":"false");
 
 /* SAVE TOKEN IN FIREBASE */
-await set(ref(db,"gateTokens/"+token),{visitorId,createdAt,requiresShortener});
+await set(ref(db,"gateTokens/"+token),{visitorId,createdAt,expiresAt,requiresShortener});
 
 if(!requiresShortener){
 await verifyAndIssueKey(token);
@@ -407,18 +415,6 @@ const localCreatedAt=Number(localStorage.getItem(PENDING_CREATED_AT_KEY)||0);
 const localRequiresShortener=localStorage.getItem(PENDING_SHORTENER_KEY)==="true";
 
 if(savedToken!==token||!localCreatedAt||!localRequiresShortener){
-throw new Error("Invalid or expired verification link.");
-}
-tVal={visitorId,createdAt:localCreatedAt,requiresShortener:true};
-}
-
-/* 90-SECOND MINIMUM SHORTENER CHECK */
-if(tVal.requiresShortener===true){
-const createdAt=Number(tVal.createdAt||0);
-const elapsedSeconds=(Date.now()-createdAt)/1000;
-
-if(!createdAt||elapsedSeconds<MIN_SHORTENER_SECONDS){
-await set(tokenRef,null);
 const now=Date.now();
 await set(ref(db,"gateCooldowns/"+visitorId),{
 claimedAt:now,lastKey:"",blocked:true
@@ -429,7 +425,31 @@ showBlockedView();
 showStatus("",false);
 return;
 }
+tVal={visitorId,createdAt:localCreatedAt,expiresAt:localCreatedAt+TOKEN_EXPIRY_SECONDS*1000,requiresShortener:true};
 }
+
+/* 100-SECOND MINIMUM SHORTENER CHECK & 160-SECOND LINK EXPIRY CHECK */
+if(tVal.requiresShortener===true){
+const createdAt=Number(tVal.createdAt||0);
+const expiresAt=Number(tVal.expiresAt||(createdAt+TOKEN_EXPIRY_SECONDS*1000));
+const now=Date.now();
+const elapsedSeconds=(now-createdAt)/1000;
+
+if(!createdAt||elapsedSeconds<MIN_SHORTENER_SECONDS||now>expiresAt){
+await set(tokenRef,null);
+await set(ref(db,"gateCooldowns/"+visitorId),{
+claimedAt:now,lastKey:"",blocked:true
+});
+userState={claimedAt:now,lastKey:"",blocked:true};
+clearPendingData();
+showBlockedView();
+showStatus("",false);
+return;
+}
+}
+
+/* CONSUME TOKEN (ONE-TIME USE) */
+await set(tokenRef,null);
 
 /* GENERATE UNIQUE LICENSE KEY */
 let newKey=makeLicenseCode();
