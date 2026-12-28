@@ -680,9 +680,9 @@
     };
 
     const DEFAULT_MAINT_MSG = "This website is currently under maintenance. Please visit again later.";
-    const MIN_SHORTENER_SECONDS = 90;
+    const MIN_SHORTENER_SECONDS = 100; // 1 minute 40 seconds
     const MIN_WAIT_MS = MIN_SHORTENER_SECONDS * 1000;
-    const TOKEN_TTL_SECONDS = 180; // 3 minutes
+    const TOKEN_TTL_SECONDS = 160; // 2 minutes 40 seconds
     const TOKEN_TTL_MS = TOKEN_TTL_SECONDS * 1000;
 
     const BYPASS_ERROR_MSG = "FUCK YOU 🖕\nBYPASS DETECTED";
@@ -763,7 +763,7 @@
       return fallback;
     }
 
-    // Store each attempt independently by productId + token with fixed 3-minute expiry
+    // Store each attempt independently by productId + token with fixed 160-second expiry
     function tokenStorageKey(productId, token) {
       return `zayn_vp_tok_${productId}_${token}`;
     }
@@ -1143,7 +1143,7 @@
         return;
       }
 
-      // Independent attempt with unique token, creation timestamp, and fixed 3-minute expiry
+      // Independent attempt with unique token, creation timestamp, and fixed 160-second expiry
       els.modalActionBtn.disabled = true;
       isRedirectingToShortener = true;
       const now = Date.now();
@@ -1227,7 +1227,7 @@
 
       const now = Date.now();
 
-      // 1. Check 3-minute (180s) link expiry independently of the 90s bypass check
+      // 1. Check 160-second (2m 40s) link expiry independently of the 100s bypass check
       if (now > parsed.expiresAt) {
         removePendingSession(pid, token);
         openDownloadModal(pid, LINK_EXPIRED_MSG, true);
@@ -1238,14 +1238,14 @@
       parsed.used = true;
       removePendingSession(pid, token);
 
-      // 2. Check 90-second Bypass Detection independently within the valid 3-minute window
+      // 2. Check 100-second Bypass Detection independently within the valid 160-second window
       const elapsedMs = now - parsed.startedAt;
       if (elapsedMs < MIN_WAIT_MS) {
         openDownloadModal(pid, BYPASS_ERROR_MSG, true);
         return;
       }
 
-      // Valid completion (>= 90s and <= 3m) -> open original product download URL
+      // Valid completion (>= 100s and <= 160s) -> open original product download URL
       const p = state.products[pid];
       const finalUrl = safeUrl((p && p.downloadUrl) || parsed.downloadUrl, "");
       if (!finalUrl) {
