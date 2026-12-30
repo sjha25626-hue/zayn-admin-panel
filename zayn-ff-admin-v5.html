@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZAYN FF Admin</title>
+<style>
+  :root {
+    --bg: #050510;
+    --glass: rgba(13, 17, 23, 0.82);
+    --cyan: #00f0ff;
+    --cyan-bg: rgba(0, 240, 255, 0.13);
+    --green: #00ff9d;
+    --red: #ff2a5f;
+    --text: #f0f6fc;
+  }
+  * {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at top, #0c1f35, var(--bg) 65%);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .card {
+    background: var(--glass);
+    border: 1.5px solid var(--cyan);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 12px 35px rgba(0, 240, 255, 0.15);
+    backdrop-filter: blur(12px);
+  }
+  #loginScreen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    padding: 20px;
+    z-index: 100;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 240, 255, 0.55);
+    background: rgba(0, 240, 255, 0.08);
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+    margin-bottom: 12px;
+  }
+  input::placeholder, textarea::placeholder {
+    color: #bbbbbb;
+  }
+
+  /* User Panel Matching Neon Cyan Glass Buttons + Haptic Press */
+  button {
+    width: 100%;
+    padding: 12px;
+    border: 1.5px solid var(--cyan);
+    border-radius: 12px;
+    background: var(--cyan-bg);
+    color: var(--cyan);
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 14px;
+    letter-spacing: 0.4px;
+    transition: transform 0.08s ease, opacity 0.08s ease, background 0.12s ease;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  button.glass-btn,
+  button.danger,
+  button.success {
+    background: var(--cyan-bg);
+    border: 1.5px solid var(--cyan);
+    color: var(--cyan);
+  }
+  button.is-pressed,
+  button:active {
+    transform: scale(0.92);
+    opacity: 0.8;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.3);
+    background: rgba(5, 5, 16, 0.88);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .menu-btn {
+    font-size: 22px;
+    cursor: pointer;
+    color: var(--cyan);
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--cyan-bg);
+    padding: 0;
+    border: 1.5px solid var(--cyan);
+    border-radius: 12px;
+  }
+  .drawer {
+    position: fixed;
+    top: 0;
+    left: -270px;
+    width: 250px;
+    height: 100%;
+    background: rgba(10, 14, 22, 0.96);
+    border-right: 1.5px solid var(--cyan);
+    padding: 20px;
+    transition: 0.25s;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .drawer.open { left: 0; }
+  .drawer button {
+    background: var(--cyan-bg);
+    border: 1.5px solid var(--cyan);
+    color: var(--cyan);
+    text-align: left;
+    padding: 12px 14px;
+  }
+  .container { padding: 16px; max-width: 720px; margin: auto; }
+  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .stat {
+    padding: 16px;
+    border-radius: 14px;
+    background: rgba(0, 240, 255, 0.07);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    text-align: center;
+  }
+  .stat h2 { margin: 4px 0 0; color: var(--cyan); font-size: 24px; }
+  .key-item {
+    border: 1.5px solid rgba(0, 240, 255, 0.45);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+    background: rgba(13, 17, 23, 0.72);
+  }
+  .key-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .copy-btn {
+    width: auto;
+    padding: 6px 14px;
+    font-size: 12px;
+    border-radius: 10px;
+    background: var(--cyan-bg);
+    border: 1.5px solid var(--cyan);
+    color: var(--cyan);
+  }
+  .key-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: none; z-index: 40; }
+  .backdrop.show { display: block; }
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="card" style="width:100%; max-width:340px;">
+    <input type="text" id="fbUrlInput" placeholder="Enter your Firebase URL">
+    <button onclick="connectFirebase()">Connect</button>
+  </div>
+</div>
+
+<div class="backdrop" id="backdrop" onclick="toggleDrawer()"></div>
+<div class="drawer" id="drawer">
+  <h3 style="color:var(--cyan); margin:0 0 10px;">ZAYN FF PANEL</h3>
+  <button onclick="showSection('dash')">Dashboard</button>
+  <button onclick="showSection('create')">Generate Key</button>
+  <button onclick="showSection('manage')">Manage Keys</button>
+  <button onclick="showSection('appSettings')">App Settings</button>
+  <button onclick="showSection('updateSettings')">Update Settings</button>
+  <button class="danger" style="margin-top:auto;" onclick="logout()">Logout</button>
+</div>
+
+<header>
+  <button class="menu-btn" onclick="toggleDrawer()">☰</button>
+  <span style="font-weight:700; color:var(--cyan);" id="headerTitle">Dashboard</span>
+  <span style="width:40px;"></span>
+</header>
+
+<div class="container">
+  <!-- Dashboard -->
+  <div id="dash" class="section active">
+    <div class="card">
+      <div class="stats-grid">
+        <div class="stat"><div>Total Keys</div><h2 id="stTotal">0</h2></div>
+        <div class="stat"><div>Active Keys</div><h2 id="stActive" style="color:var(--green)">0</h2></div>
+        <div class="stat"><div>Not Active</div><h2 id="stInactive">0</h2></div>
+        <div class="stat"><div>Expired Keys</div><h2 id="stExpired" style="color:#ffaa00">0</h2></div>
+        <div class="stat"><div>Banned Keys</div><h2 id="stBanned" style="color:var(--red)">0</h2></div>
+        <div class="stat"><div>Total Devices</div><h2 id="stDevices">0</h2></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Key -->
+  <div id="create" class="section">
+    <div class="card">
+      <h3 style="margin-top:0; color:var(--cyan);">Create New Key</h3>
+      <input type="text" id="newKeyName" placeholder="Key Name">
+      <div style="display:flex; gap:10px;">
+        <select id="timeUnit" style="width:50%;">
+          <option value="1000">Seconds</option>
+          <option value="60000" selected>Minutes</option>
+          <option value="3600000">Hours</option>
+          <option value="86400000">Days</option>
+          <option value="31536000000">Years</option>
+        </select>
+        <input type="number" id="timeVal" placeholder="Duration" style="width:50%;">
+      </div>
+      <input type="number" id="devLimit" placeholder="📳 Device limit" value="">
+      <button class="success" onclick="createKey()">Generate Key</button>
+    </div>
+  </div>
+
+  <!-- Manage Keys -->
+  <div id="manage" class="section">
+    <div id="keysList"></div>
+  </div>
+
+  <!-- App Settings -->
+  <div id="appSettings" class="section">
+    <div class="card">
+      <h3 style="margin-top:0; color:var(--cyan);">App Settings</h3>
+      <label style="font-size:12px;">App Name</label>
+      <input type="text" id="cfgAppName" placeholder="ZAYN FF">
+      <label style="font-size:12px;">Join Channel Link</label>
+      <input type="text" id="cfgChannelLink" placeholder="https://t.me/...">
+      <button class="glass-btn" onclick="saveAppSettings()">Save App Settings</button>
+    </div>
+  </div>
+
+  <!-- Update Settings -->
+  <div id="updateSettings" class="section">
+    <div class="card">
+      <h3 style="margin-top:0; color:var(--cyan);">Update Settings</h3>
+      <label style="font-size:12px;">Update Message</label>
+      <textarea id="cfgUpdateMsg" rows="3" placeholder="NEW UPDATE AVAILABLE"></textarea>
+      <label style="font-size:12px;">Update Button Link</label>
+      <input type="text" id="cfgUpdateLink" placeholder="https://t.me/...">
+      <label style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+        <input type="checkbox" id="cfgUpdateMode" style="width:auto; margin:0;">
+        <span>Enable Update Mode</span>
+      </label>
+      <button class="glass-btn" onclick="saveUpdateSettings()">Save Update Settings</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Global Haptic Press Feel (Sketchware Native AndroidHaptic + Browser Vibrate Fallback)
+  function triggerHaptic(btn) {
+    if (!btn) return;
+    btn.classList.add('is-pressed');
+    if (window.AndroidHaptic && typeof window.AndroidHaptic.haptic === 'function') {
+      try { window.AndroidHaptic.haptic(); } catch (e) {}
+    } else if (navigator.vibrate) {
+      try { navigator.vibrate(35); } catch (e) {}
+    }
+  }
+  function releaseHaptic(btn) {
+    if (!btn) return;
+    setTimeout(() => btn.classList.remove('is-pressed'), 90);
+  }
+
+  document.addEventListener('touchstart', (e) => {
+    const btn = e.target.closest('button');
+    if (btn) triggerHaptic(btn);
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    const btn = e.target.closest('button');
+    if (btn) releaseHaptic(btn);
+  }, { passive: true });
+
+  document.addEventListener('touchcancel', (e) => {
+    const btn = e.target.closest('button');
+    if (btn) releaseHaptic(btn);
+  }, { passive: true });
+
+  document.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') return;
+    const btn = e.target.closest('button');
+    if (btn) triggerHaptic(btn);
+  }, { passive: true });
+
+  document.addEventListener('pointerup', (e) => {
+    const btn = e.target.closest('button');
+    if (btn) releaseHaptic(btn);
+  }, { passive: true });
+
+  let fbUrl = localStorage.getItem('zaynff_admin_fb') || '';
+  let cachedKeys = {};
+
+  if (fbUrl) {
+    document.getElementById('loginScreen').style.display = 'none';
+    startLiveSync();
+  }
+
+  function connectFirebase() {
+    let url = document.getElementById('fbUrlInput').value.trim();
+    if (!url) return alert('Enter Firebase URL');
+    if (url.endsWith('/')) url = url.slice(0, -1);
+    fbUrl = url;
+    localStorage.setItem('zaynff_admin_fb', fbUrl);
+    document.getElementById('loginScreen').style.display = 'none';
+    startLiveSync();
+  }
+
+  function logout() {
+    localStorage.removeItem('zaynff_admin_fb');
+    location.reload();
+  }
+
+  function toggleDrawer() {
+    document.getElementById('drawer').classList.toggle('open');
+    document.getElementById('backdrop').classList.toggle('show');
+  }
+
+  function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    const titles = {
+      dash: 'Dashboard',
+      create: 'Generate Key',
+      manage: 'Manage Keys',
+      appSettings: 'App Settings',
+      updateSettings: 'Update Settings'
+    };
+    document.getElementById('headerTitle').innerText = titles[id];
+    toggleDrawer();
+  }
+
+  function copyKey(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) {
+        alert('✅ Copied: ' + text);
+        return;
+      }
+    } catch (e) {}
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(() => {
+        alert('✅ Copied: ' + text);
+      }).catch(() => {
+        window.prompt('Copy key:', text);
+      });
+    } else {
+      window.prompt('Copy key:', text);
+    }
+  }
+
+  async function createKey() {
+    const name = document.getElementById('newKeyName').value.trim();
+    const unit = parseInt(document.getElementById('timeUnit').value);
+    const val = parseInt(document.getElementById('timeVal').value);
+    const maxDev = parseInt(document.getElementById('devLimit').value) || 1;
+    if (!name || !val || val <= 0) return alert('Fill all fields');
+
+    const payload = {
+      durationMs: unit * val,
+      expiryTime: 0,
+      maxDevices: maxDev,
+      banned: false,
+      activated: false
+    };
+    await fetch(`${fbUrl}/keys/${encodeURIComponent(name)}.json`, {
+      method: 'PUT', body: JSON.stringify(payload)
+    });
+    document.getElementById('newKeyName').value = '';
+    document.getElementById('timeVal').value = '';
+    alert('Key Created!');
+  }
+
+  async function banKey(name, state) {
+    await fetch(`${fbUrl}/keys/${encodeURIComponent(name)}.json`, {
+      method: 'PATCH', body: JSON.stringify({ banned: state })
+    });
+  }
+
+  async function deleteKey(name) {
+    if (!confirm(`Delete key "${name}"?`)) return;
+    await fetch(`${fbUrl}/keys/${encodeURIComponent(name)}.json`, { method: 'DELETE' });
+  }
+
+  async function saveAppSettings() {
+    const payload = {
+      appName: document.getElementById('cfgAppName').value.trim() || 'ZAYN FF',
+      channelLink: document.getElementById('cfgChannelLink').value.trim()
+    };
+    await fetch(`${fbUrl}/config.json`, { method: 'PATCH', body: JSON.stringify(payload) });
+    alert('App Settings Saved!');
+  }
+
+  async function saveUpdateSettings() {
+    const payload = {
+      updateMessage: document.getElementById('cfgUpdateMsg').value.trim() || 'NEW UPDATE AVAILABLE',
+      updateLink: document.getElementById('cfgUpdateLink').value.trim(),
+      updateMode: document.getElementById('cfgUpdateMode').checked
+    };
+    await fetch(`${fbUrl}/config.json`, { method: 'PATCH', body: JSON.stringify(payload) });
+    alert('Update Settings Saved!');
+  }
+
+  function formatCleanTimer(ms) {
+    if (ms <= 0) return '0s';
+    const totalSec = Math.floor(ms / 1000);
+    const d = Math.floor(totalSec / 86400);
+    const h = Math.floor((totalSec % 86400) / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    if (d > 0) return `${d}d ${h}h ${m}m ${s}s`;
+    if (h > 0) return `${h}h ${m}m ${s}s`;
+    if (m > 0) return `${m}:${String(s).padStart(2, '0')}`;
+    return `${s}s`;
+  }
+
+  function startLiveSync() {
+    fetch(`${fbUrl}/config.json`).then(r => r.json()).then(c => {
+      if (!c) return;
+      document.getElementById('cfgAppName').value = c.appName || 'ZAYN FF';
+      document.getElementById('cfgChannelLink').value = c.channelLink || '';
+      document.getElementById('cfgUpdateMsg').value = c.updateMessage || 'NEW UPDATE AVAILABLE';
+      document.getElementById('cfgUpdateLink').value = c.updateLink || '';
+      document.getElementById('cfgUpdateMode').checked = !!c.updateMode;
+    });
+
+    setInterval(async () => {
+      try {
+        const res = await fetch(`${fbUrl}/keys.json`);
+        cachedKeys = (await res.json()) || {};
+        renderAll();
+      } catch (e) {}
+    }, 1000);
+  }
+
+  function renderAll() {
+    let total = 0, active = 0, inactive = 0, expired = 0, banned = 0, totalDev = 0;
+    const now = Date.now();
+    const list = document.getElementById('keysList');
+    let html = '';
+
+    for (const [name, k] of Object.entries(cachedKeys)) {
+      total++;
+      const devCount = k.devices ? Object.keys(k.devices).length : 0;
+      totalDev += devCount;
+
+      let timerStr = 'Not Active';
+      if (k.banned) {
+        banned++; timerStr = 'BANNED';
+      } else if (!k.expiryTime || k.expiryTime === 0) {
+        inactive++; timerStr = 'Not Active';
+      } else if (now >= k.expiryTime) {
+        expired++; timerStr = 'Expired';
+      } else {
+        active++; timerStr = formatCleanTimer(k.expiryTime - now);
+      }
+
+      const encodedName = encodeURIComponent(name);
+      html += `
+        <div class="key-item">
+          <div class="key-top">
+            <strong style="color:var(--cyan); word-break:break-all;">${name}</strong>
+            <button class="copy-btn" onclick="copyKey(decodeURIComponent('${encodedName}'))">Copy</button>
+          </div>
+          <div style="font-size:13px; margin-top:8px; opacity:0.95; display:flex; justify-content:space-between;">
+            <span><strong>${timerStr}</strong></span>
+            <span>📱 <strong>${devCount}/${k.maxDevices || 1}</strong></span>
+          </div>
+          <div class="key-actions">
+            <button class="${k.banned ? 'success' : 'danger'}" onclick="banKey(decodeURIComponent('${encodedName}'), ${!k.banned})">
+              ${k.banned ? 'Unban' : 'Ban'}
+            </button>
+            <button class="danger" onclick="deleteKey(decodeURIComponent('${encodedName}'))">Delete</button>
+          </div>
+        </div>
+      `;
+    }
+
+    document.getElementById('stTotal').innerText = total;
+    document.getElementById('stActive').innerText = active;
+    document.getElementById('stInactive').innerText = inactive;
+    document.getElementById('stExpired').innerText = expired;
+    document.getElementById('stBanned').innerText = banned;
+    document.getElementById('stDevices').innerText = totalDev;
+    list.innerHTML = html || '<div class="card" style="text-align:center;">No Keys Found</div>';
+  }
+</script>
+</body>
+</html>
