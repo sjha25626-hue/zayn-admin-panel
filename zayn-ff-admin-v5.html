@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZAYN FF Admin</title>
+<title>ZAYN FF ADMIN</title>
 <style>
   :root {
     --bg: #050510;
@@ -43,6 +43,38 @@
     background: var(--bg);
     padding: 20px;
     z-index: 100;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-row.login-brand {
+    justify-content: center;
+    margin-bottom: 18px;
+  }
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--cyan);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+    flex-shrink: 0;
+  }
+  .brand-logo.lg {
+    width: 42px;
+    height: 42px;
+  }
+  .brand-name {
+    font-weight: 800;
+    color: var(--cyan);
+    letter-spacing: 0.6px;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .brand-name.lg {
+    font-size: 18px;
   }
   input, select, textarea {
     width: 100%;
@@ -92,12 +124,13 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 18px;
+    padding: 12px 16px;
     border-bottom: 1px solid rgba(0, 240, 255, 0.3);
     background: rgba(5, 5, 16, 0.88);
     position: sticky;
     top: 0;
     z-index: 20;
+    gap: 10px;
   }
   .menu-btn {
     font-size: 22px;
@@ -112,6 +145,14 @@
     padding: 0;
     border: 1.5px solid var(--cyan);
     border-radius: 12px;
+    flex-shrink: 0;
+  }
+  .header-sub {
+    font-size: 11px;
+    color: #9beeff;
+    font-weight: 600;
+    opacity: 0.9;
+    white-space: nowrap;
   }
   .drawer {
     position: fixed;
@@ -168,12 +209,194 @@
   .section.active { display: block; }
   .backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: none; z-index: 40; }
   .backdrop.show { display: block; }
+
+  /* Neon Cyan Glass Toggle Switch */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 240, 255, 0.38);
+    background: rgba(0, 240, 255, 0.06);
+  }
+  .toggle-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .zayn-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+  .zayn-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    margin: 0;
+  }
+  .zayn-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1.5px solid rgba(0, 240, 255, 0.5);
+    border-radius: 999px;
+    transition: 0.24s ease;
+  }
+  .zayn-slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #cfd8e3;
+    border-radius: 50%;
+    transition: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  }
+  .zayn-switch input:checked + .zayn-slider {
+    background: rgba(0, 240, 255, 0.22);
+    border-color: var(--cyan);
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
+  }
+  .zayn-switch input:checked + .zayn-slider:before {
+    transform: translate(21px, -50%);
+    background: var(--cyan);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.85);
+  }
+
+  /* Premium Neon Cyan Glass Custom Modal */
+  .zayn-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 5, 16, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .zayn-modal-backdrop.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .zayn-modal {
+    width: 100%;
+    max-width: 310px;
+    background: rgba(11, 17, 28, 0.94);
+    border: 1.5px solid var(--cyan);
+    border-radius: 20px;
+    padding: 22px 20px 18px;
+    text-align: center;
+    box-shadow: 0 0 32px rgba(0, 240, 255, 0.22), inset 0 0 18px rgba(0, 240, 255, 0.06);
+    transform: scale(0.88) translateY(10px);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .zayn-modal-backdrop.show .zayn-modal {
+    transform: scale(1) translateY(0);
+  }
+  .zayn-modal-logo {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    border: 2px solid var(--cyan);
+    box-shadow: 0 0 18px rgba(0, 240, 255, 0.35);
+  }
+  .zayn-modal-logo.success {
+    border-color: var(--green);
+    box-shadow: 0 0 18px rgba(0, 255, 157, 0.35);
+  }
+  .zayn-modal-logo.error {
+    border-color: var(--red);
+    box-shadow: 0 0 18px rgba(255, 42, 95, 0.35);
+  }
+  .zayn-modal-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--cyan);
+    margin: 0 0 6px;
+    letter-spacing: 0.4px;
+  }
+  .zayn-modal-msg {
+    font-size: 14px;
+    color: #e6edf3;
+    margin: 0 0 18px;
+    line-height: 1.45;
+    word-break: break-word;
+  }
+  .zayn-modal-btns {
+    display: flex;
+    gap: 10px;
+  }
+  .zayn-modal-btns button {
+    padding: 11px;
+    font-size: 13px;
+  }
+  .zayn-btn-cancel {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    color: #cfd8e3 !important;
+  }
+  .zayn-btn-danger {
+    background: rgba(255, 42, 95, 0.15) !important;
+    border-color: var(--red) !important;
+    color: var(--red) !important;
+  }
+
+  /* Premium Top Slide-Down Notification Toast */
+  .zayn-toast {
+    position: fixed;
+    left: 50%;
+    top: 16px;
+    transform: translateX(-50%) translateY(-130%);
+    background: rgba(11, 17, 28, 0.96);
+    border: 1.5px solid var(--green);
+    color: var(--green);
+    padding: 11px 22px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    box-shadow: 0 10px 30px rgba(0, 255, 157, 0.22);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 10000;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    white-space: nowrap;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .zayn-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
 </style>
 </head>
 <body>
 
 <div id="loginScreen">
   <div class="card" style="width:100%; max-width:340px;">
+    <div class="brand-row login-brand">
+      <img src="https://files.catbox.moe/o9p9t2.png" alt="ZAYN FF ADMIN" class="brand-logo lg">
+      <span class="brand-name lg">ZAYN FF ADMIN</span>
+    </div>
     <input type="text" id="fbUrlInput" placeholder="Enter your Firebase URL">
     <button onclick="connectFirebase()">Connect</button>
   </div>
@@ -181,7 +404,10 @@
 
 <div class="backdrop" id="backdrop" onclick="toggleDrawer()"></div>
 <div class="drawer" id="drawer">
-  <h3 style="color:var(--cyan); margin:0 0 10px;">ZAYN FF PANEL</h3>
+  <div class="brand-row" style="margin:0 0 10px;">
+    <img src="https://files.catbox.moe/o9p9t2.png" alt="ZAYN FF ADMIN" class="brand-logo">
+    <span class="brand-name">ZAYN FF ADMIN</span>
+  </div>
   <button onclick="showSection('dash')">Dashboard</button>
   <button onclick="showSection('create')">Generate Key</button>
   <button onclick="showSection('manage')">Manage Keys</button>
@@ -192,8 +418,11 @@
 
 <header>
   <button class="menu-btn" onclick="toggleDrawer()">☰</button>
-  <span style="font-weight:700; color:var(--cyan);" id="headerTitle">Dashboard</span>
-  <span style="width:40px;"></span>
+  <div class="brand-row" style="flex:1; justify-content:center;">
+    <img src="https://files.catbox.moe/o9p9t2.png" alt="ZAYN FF ADMIN" class="brand-logo">
+    <span class="brand-name">ZAYN FF ADMIN</span>
+  </div>
+  <span class="header-sub" id="headerTitle">Dashboard</span>
 </header>
 
 <div class="container">
@@ -256,25 +485,44 @@
       <textarea id="cfgUpdateMsg" rows="3" placeholder="NEW UPDATE AVAILABLE"></textarea>
       <label style="font-size:12px;">Update Button Link</label>
       <input type="text" id="cfgUpdateLink" placeholder="https://t.me/...">
-      <label style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
-        <input type="checkbox" id="cfgUpdateMode" style="width:auto; margin:0;">
-        <span>Enable Update Mode</span>
-      </label>
+      <div class="toggle-row">
+        <span class="toggle-label">Enable Update Mode</span>
+        <label class="zayn-switch">
+          <input type="checkbox" id="cfgUpdateMode" onchange="handleUpdateToggle(this)">
+          <span class="zayn-slider"></span>
+        </label>
+      </div>
       <button class="glass-btn" onclick="saveUpdateSettings()">Save Update Settings</button>
     </div>
   </div>
 </div>
 
+<!-- Custom Premium Glass Alert / Confirm Modal -->
+<div class="zayn-modal-backdrop" id="zaynModalBackdrop">
+  <div class="zayn-modal">
+    <img src="https://files.catbox.moe/o9p9t2.png" alt="ZAYN FF ADMIN" class="zayn-modal-logo" id="zaynModalIcon">
+    <h4 class="zayn-modal-title" id="zaynModalTitle">ZAYN FF ADMIN</h4>
+    <p class="zayn-modal-msg" id="zaynModalMsg"></p>
+    <div class="zayn-modal-btns" id="zaynModalBtns"></div>
+  </div>
+</div>
+
+<!-- Custom Premium Top Slide-Down Notification -->
+<div class="zayn-toast" id="zaynToast">Saved</div>
+
 <script>
   // Global Haptic Press Feel (Sketchware Native AndroidHaptic + Browser Vibrate Fallback)
-  function triggerHaptic(btn) {
-    if (!btn) return;
-    btn.classList.add('is-pressed');
+  function fireHaptic() {
     if (window.AndroidHaptic && typeof window.AndroidHaptic.haptic === 'function') {
       try { window.AndroidHaptic.haptic(); } catch (e) {}
     } else if (navigator.vibrate) {
       try { navigator.vibrate(35); } catch (e) {}
     }
+  }
+  function triggerHaptic(btn) {
+    if (!btn) return;
+    btn.classList.add('is-pressed');
+    fireHaptic();
   }
   function releaseHaptic(btn) {
     if (!btn) return;
@@ -307,6 +555,89 @@
     if (btn) releaseHaptic(btn);
   }, { passive: true });
 
+  // Top Slide-Down Notification Toast
+  let toastTimer = null;
+  function showToast(msg) {
+    const toast = document.getElementById('zaynToast');
+    toast.innerText = msg;
+    toast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2200);
+  }
+
+  // Premium Custom Alert Modal
+  function closeZaynModal() {
+    document.getElementById('zaynModalBackdrop').classList.remove('show');
+  }
+
+  function showPopup(message, type = 'info', title = 'ZAYN FF ADMIN') {
+    const backdrop = document.getElementById('zaynModalBackdrop');
+    const icon = document.getElementById('zaynModalIcon');
+    const titleEl = document.getElementById('zaynModalTitle');
+    const msgEl = document.getElementById('zaynModalMsg');
+    const btnsEl = document.getElementById('zaynModalBtns');
+
+    icon.className = 'zayn-modal-logo';
+    if (type === 'success') {
+      icon.classList.add('success');
+    } else if (type === 'error') {
+      icon.classList.add('error');
+    }
+
+    titleEl.innerText = title;
+    msgEl.innerText = message;
+    btnsEl.innerHTML = `<button onclick="closeZaynModal()">OK</button>`;
+    backdrop.classList.add('show');
+  }
+
+  // Premium Custom Confirm Modal (Delete, Ban/Unban, Update Mode)
+  function showConfirm(message, onConfirm, title = 'Confirm Action', confirmText = 'Confirm', onCancel = null, iconType = 'error') {
+    const backdrop = document.getElementById('zaynModalBackdrop');
+    const icon = document.getElementById('zaynModalIcon');
+    const titleEl = document.getElementById('zaynModalTitle');
+    const msgEl = document.getElementById('zaynModalMsg');
+    const btnsEl = document.getElementById('zaynModalBtns');
+
+    icon.className = 'zayn-modal-logo ' + (iconType === 'success' ? 'success' : iconType === 'info' ? '' : 'error');
+    titleEl.innerText = title;
+    msgEl.innerText = message;
+    btnsEl.innerHTML = `
+      <button class="zayn-btn-cancel" id="zaynCancelBtn">Cancel</button>
+      <button class="${iconType === 'error' ? 'zayn-btn-danger' : 'glass-btn'}" id="zaynConfirmBtn">${confirmText}</button>
+    `;
+
+    document.getElementById('zaynCancelBtn').onclick = () => {
+      closeZaynModal();
+      if (typeof onCancel === 'function') onCancel();
+    };
+    document.getElementById('zaynConfirmBtn').onclick = () => {
+      closeZaynModal();
+      if (typeof onConfirm === 'function') onConfirm();
+    };
+
+    backdrop.classList.add('show');
+  }
+
+  function handleUpdateToggle(el) {
+    fireHaptic();
+    if (el.checked) {
+      showConfirm(
+        'Turn ON Update Mode?',
+        () => {
+          showToast('Update Mode ON');
+        },
+        'Update Mode',
+        'Turn ON',
+        () => {
+          el.checked = false;
+        },
+        'info'
+      );
+    }
+  }
+
   let fbUrl = localStorage.getItem('zaynff_admin_fb') || '';
   let cachedKeys = {};
 
@@ -317,7 +648,7 @@
 
   function connectFirebase() {
     let url = document.getElementById('fbUrlInput').value.trim();
-    if (!url) return alert('Enter Firebase URL');
+    if (!url) return showPopup('Please enter details', 'error', 'Required');
     if (url.endsWith('/')) url = url.slice(0, -1);
     fbUrl = url;
     localStorage.setItem('zaynff_admin_fb', fbUrl);
@@ -364,19 +695,19 @@
       const ok = document.execCommand('copy');
       document.body.removeChild(ta);
       if (ok) {
-        alert('✅ Copied: ' + text);
+        showToast('Copied');
         return;
       }
     } catch (e) {}
 
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(() => {
-        alert('✅ Copied: ' + text);
+        showToast('Copied');
       }).catch(() => {
-        window.prompt('Copy key:', text);
+        showPopup(text, 'info', 'Copy Key');
       });
     } else {
-      window.prompt('Copy key:', text);
+      showPopup(text, 'info', 'Copy Key');
     }
   }
 
@@ -385,7 +716,7 @@
     const unit = parseInt(document.getElementById('timeUnit').value);
     const val = parseInt(document.getElementById('timeVal').value);
     const maxDev = parseInt(document.getElementById('devLimit').value) || 1;
-    if (!name || !val || val <= 0) return alert('Fill all fields');
+    if (!name || !val || val <= 0) return showPopup('Please enter details', 'error', 'Missing Details');
 
     const payload = {
       durationMs: unit * val,
@@ -399,18 +730,25 @@
     });
     document.getElementById('newKeyName').value = '';
     document.getElementById('timeVal').value = '';
-    alert('Key Created!');
+    showToast('Key Generated');
   }
 
-  async function banKey(name, state) {
-    await fetch(`${fbUrl}/keys/${encodeURIComponent(name)}.json`, {
-      method: 'PATCH', body: JSON.stringify({ banned: state })
-    });
+  function banKey(name, state) {
+    const actionLabel = state ? 'Ban' : 'Unban';
+    const msg = state ? `Ban key "${name}"?` : `Unban key "${name}"?`;
+    showConfirm(msg, async () => {
+      await fetch(`${fbUrl}/keys/${encodeURIComponent(name)}.json`, {
+        method: 'PATCH', body: JSON.stringify({ banned: state })
+      });
+      showToast(state ? 'Key Banned' : 'Key Unbanned');
+    }, `${actionLabel} Key`, actionLabel, null, state ? 'error' : 'success');
   }
 
-  async function deleteKey(name) {
-    if (!confirm(`Delete key "${name}"?`)) return;
-    await fetch(`${fbUrl}/keys/${encodeURIComponent(name)}.json`, { method: 'DELETE' });
+  function deleteKey(name) {
+    showConfirm(`Delete key "${name}"?`, async () => {
+      await fetch(`${fbUrl}/keys/${encodeURIComponent(name)}.json`, { method: 'DELETE' });
+      showToast('Key Deleted');
+    }, 'Delete Key', 'Delete', null, 'error');
   }
 
   async function saveAppSettings() {
@@ -419,7 +757,7 @@
       channelLink: document.getElementById('cfgChannelLink').value.trim()
     };
     await fetch(`${fbUrl}/config.json`, { method: 'PATCH', body: JSON.stringify(payload) });
-    alert('App Settings Saved!');
+    showToast('App Settings Saved');
   }
 
   async function saveUpdateSettings() {
@@ -429,7 +767,7 @@
       updateMode: document.getElementById('cfgUpdateMode').checked
     };
     await fetch(`${fbUrl}/config.json`, { method: 'PATCH', body: JSON.stringify(payload) });
-    alert('Update Settings Saved!');
+    showToast('Update Settings Saved');
   }
 
   function formatCleanTimer(ms) {
